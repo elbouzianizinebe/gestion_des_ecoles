@@ -1,6 +1,6 @@
 <?php 
-require 'connexion.php';
-require 'auth.php';
+require __DIR__ . '/../connection/connexion.php';
+require __DIR__ . '/../connection/auth.php';
 
 $erreur = '';
 $nom = $prenom =$email = "";
@@ -43,7 +43,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <link rel="stylesheet" href="formulaire.css">
     <title>Formulaire d'inscription</title>
 </head>
 <body>
@@ -51,7 +50,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     <h1>Formulaire</h1>
     <p>Welcome to the registration form</p>
     <nav>
-        <a href="index.php">Accueil</a><br>
+        <a href="../index.php">Accueil</a><br>
         <a href="formulaire.php">Formulaire</a><br>
         <a href="listes_des_etudiants.php">Liste des étudiants</a><br>
     </nav>

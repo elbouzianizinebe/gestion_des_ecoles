@@ -1,5 +1,5 @@
 <?php 
-require 'connexion.php';
+require __DIR__ . '/../connection/connexion.php';
 
 $erreur = '';
 if ($_SERVER["REQUEST_METHOD"] === "POST"){  

@@ -1,7 +1,6 @@
-
 <?php
-require 'connexion.php';
-require 'auth.php';
+require __DIR__ . '/../connection/connexion.php';
+require __DIR__ . '/../connection/auth.php';
 
 $id = (int)($_GET['id'] ?? 0);
 
@@ -80,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     <h1>Modifier les données de l'étudiant</h1>
 
-    <a href="index.php">Accueil</a>
+    <a href="../index.php">Accueil</a>
 
     <?php if ($erreur): ?>
         <p style="color:red;">

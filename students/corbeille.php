@@ -1,6 +1,6 @@
 <?php 
-require "connexion.php";
-require 'auth.php';
+require __DIR__ . '/../connection/connexion.php';
+require __DIR__ . '/../connection/auth.php';
 
 $etudiants = $connexion->query(
     "SELECT id, nom, prenom, email, deleted FROM etudiants WHERE deleted = 1"

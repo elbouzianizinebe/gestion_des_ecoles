@@ -9,7 +9,7 @@ function creercoockies(array $etudiant) {
         "expires"  => time() + 3600,
         "path"     => "/",
         "httponly" => true]);
-          header("Location: /index.php");
+          header("Location: ../index.php");
   } 
 
 

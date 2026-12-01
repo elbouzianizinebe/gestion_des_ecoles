@@ -28,17 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$email]);
     $admin_etudiant = $stmt->fetch();
 
-    echo "<pre>";
-    print_r($admin_etudiant);
-    echo "</pre>";
-
     if ($admin_etudiant == null || !password_verify($mdp, $admin_etudiant['mot_de_passe'])) {
         $erreur = "the password is incorrect or the email don't exist";
     } else {
         session_regenerate_id(true);
         $_SESSION['id'] = $admin_etudiant['id'];
         setcookie("isAdmin", $admin_etudiant['id'], time() + (86400 * 30), "/");
-        header("Location: /index.php");
+        header("Location: ../index.php");
         exit();
     }
 }

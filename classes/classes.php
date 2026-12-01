@@ -1,6 +1,6 @@
 <?php    
-require 'connexion.php';
-require_once 'auth.php';
+require __DIR__ . '/../connection/connexion.php';
+require_once __DIR__ . '/../connection/auth.php';
 $erreur = '';
 $message = '';
 

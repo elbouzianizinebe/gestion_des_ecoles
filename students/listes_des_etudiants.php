@@ -1,7 +1,7 @@
 <?php
 
-require 'connexion.php';
-require 'auth.php';
+require __DIR__ . '/../connection/connexion.php';
+require __DIR__ . '/../connection/auth.php';
 
 
 $etudiants = $connexion->query(
@@ -23,7 +23,7 @@ $etudiants = $connexion->query(
     <header>
         <h1>Liste des Étudiants</h1>
         <p>Welcome to the list of students</p>
-        <a href="index.php">Accueil</a><br>
+        <a href="../index.php">Accueil</a><br>
         <a href="formulaire.php">Formulaire</a><br>
         <a href="listes_des_etudiants.php">Liste des étudiants</a><br>
     </header>

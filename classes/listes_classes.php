@@ -4,12 +4,12 @@ require_once __DIR__ . '/../connection/auth.php';
 $erreur =''; 
 $message = '';
 
-if($_SERVER['REQUEST_METHOD']=="POST"){
+
 $stmt=$connexion->prepare("SELECT * FROM classes ");
 $stmt->execute();
 $classes = $stmt->fetchall();
 
-}
+
 
 
 ?>
@@ -18,7 +18,7 @@ $classes = $stmt->fetchall();
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,12 +32,27 @@ $classes = $stmt->fetchall();
     <a href="listes_classes.php">La Liste des classes</a>
    </header>
    <table border="1">
-    <theader>
+    <thead>
         <tr>
             <th>ID</th>
             <th>nom</th>
+            <th>Action</th>
         </tr>
-    </theader>
+    </thead>
+    <tbody>
+        <?php foreach ($classes as $classe) : ?>
+            <tr>
+                <td><?= (int)$classe['id_cls'] ?></td>
+                <td><?= htmlspecialchars($classe['nom']) ?></td>
+                <td>
+                    <form method="post" action="modifier_classes.php">
+                        <input type="hidden" name="id_cls" value="<?= (int)$classe['id_cls'] ?>">
+                        <input type="submit" value="Modifier la classe">
+                    </form>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+    </tbody>
 
    </table> 
 </body>

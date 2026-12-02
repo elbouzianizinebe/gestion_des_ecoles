@@ -28,7 +28,8 @@ if (empty($_SESSION['id'])) {
         <a href="index.php">Accueil</a><br>
         <a href="students/formulaire.php">Formulaire d'inscription</a><br>
         <a href="students/listes_des_etudiants.php">Liste des étudiants</a><br>
-        <a href="students/Supprimer.php">delete</a>
+        <a href="classes/classes.php">Formulaire des classes</a><br>
+        <a href="classes/listes_classes.php">Liste des classes</a><br>
         <a href="connection/logout.php">logout</a>
     </nav>
   </header>

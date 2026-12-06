@@ -4,18 +4,10 @@ require_once __DIR__ . '/../connection/auth.php';
 $erreur =''; 
 $message = '';
 
-
 $stmt=$connexion->prepare("SELECT * FROM classes ");
 $stmt->execute();
-$classes = $stmt->fetchall();
-
-
-
-
+$classes = $stmt->fetchAll();
 ?>
-
-
-
 
 <!DOCTYPE html>
 <html lang="fr">

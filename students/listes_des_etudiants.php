@@ -9,6 +9,8 @@ $etudiants = $connexion->query(
      LEFT JOIN classes c ON e.class_id = c.id_cls
      WHERE e.deleted = 0"
 )->fetchAll();
+
+
 ?>
 
 <!DOCTYPE html>
@@ -51,7 +53,7 @@ $etudiants = $connexion->query(
                     <td><?= htmlspecialchars($etudiant['email']) ?></td>
                     <td><?= htmlspecialchars($etudiant['classe_nom'] ?? '—') ?></td>
                     <td>
-                        <a href="modifier.php?id=<?= (int)$etudiant['id'] ?>">Modifier</a>
+                        <a href="modifier.php?id=<?= (int)$etudiant['id_cls'] ?>">Modifier</a>
                     </td>
                     <td>
                         <form method="post" action="Supprimer.php">

@@ -46,56 +46,54 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
 
 
 $classes = $connexion->query('SELECT id_cls, nom FROM classes ORDER BY nom')->fetchAll();
+
+$section = 'students';
+$pageTitle = 'Nouvelle inscription';
+$parentLink = true;
+require __DIR__ . '/../includes/layout.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulaire d'inscription</title>
-</head>
-<body>
-<header>
-    <h1>Formulaire</h1>
-    <p>Welcome to the registration form</p>
-    <nav>
-        <a href="../index.php">Accueil</a><br>
-        <a href="formulaire.php">Formulaire</a><br>
-        <a href="listes_des_etudiants.php">Liste des étudiants</a><br>
-    </nav>
+<header class="page-header"><h1>Nouvelle inscription</h1></header>
 
-</header>
-    <h2>Formulaire d'inscription: </h2>
+<div class="panel form-panel">
     <?php if ($erreur): ?>
-    <p style="color:red"><?= htmlspecialchars($erreur) ?></p>
-<?php endif; ?>
-    <form class="student-form" action="formulaire.php" method="post">
-        <label for="nom">Nom :</label>
-        <input type="text" id="nom" name="nom"  value="<?= htmlspecialchars($nom) ?>"  required>
-        <br>
-        <label for="prenom">Prenom :</label>
-        <input type="text" id="prenom" name="prenom" value ="<?= htmlspecialchars($prenom) ?>" required>
-        <br>
-        <label for="email">Email :</label>
-        <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required>
-        <br>
-        <label for="mot_de_passe">Mot de passe :</label>
-        <input type="password" id="mot_de_passe" name="mot_de_passe" minlength="6" required>
-        <br>
-
-        <label for="class_id">Classe :</label>
-        <select id="class_id" name="class_id">
-            <option value="">Aucune classe</option>
-            <?php foreach ($classes as $classe): ?>
-                <option value="<?= (int)$classe['id_cls'] ?>" <?= (int)$classe['id_cls'] === $classeId ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($classe['nom']) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-        <br>
-
-        <input type="submit" name="inscrire">
+        <p class="notice notice--error" role="alert"><?= htmlspecialchars($erreur) ?></p>
+    <?php endif; ?>
+    <form action="formulaire.php" method="post">
+        <div class="form-fields form-fields--columns">
+            <div class="field">
+                <label for="nom">Nom</label>
+                <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($nom) ?>" required>
+            </div>
+            <div class="field">
+                <label for="prenom">Prénom</label>
+                <input type="text" id="prenom" name="prenom" value="<?= htmlspecialchars($prenom) ?>" required>
+            </div>
+            <div class="field">
+                <label for="email">Adresse e-mail</label>
+                <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required>
+            </div>
+            <div class="field">
+                <label for="class_id">Classe</label>
+                <select id="class_id" name="class_id">
+                    <option value="">Aucune classe</option>
+                    <?php foreach ($classes as $classe): ?>
+                        <option value="<?= (int)$classe['id_cls'] ?>" <?= (int)$classe['id_cls'] === $classeId ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($classe['nom']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="field">
+                <label for="mot_de_passe">Mot de passe</label>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="new-password"
+                       minlength="6" aria-describedby="password-hint" required>
+                <p class="field-hint" id="password-hint">Au moins 6 caractères.</p>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="button" type="submit" name="inscrire">Inscrire l’étudiant</button>
+            <a class="button button--quiet" href="listes_des_etudiants.php">Annuler</a>
+        </div>
     </form>
-    <footer>© 2026 Student Manager. </footer>
-</body>
-</html>
+</div>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>

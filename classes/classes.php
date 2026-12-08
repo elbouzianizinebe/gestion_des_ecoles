@@ -19,33 +19,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$section = 'classes';
+$pageTitle = 'Ajouter une classe';
+$parentLink = true;
+require __DIR__ . '/../includes/layout.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>les_classes</title>
-</head>
-<body>
-    <header>
-        <h1>Les Classes:</h1>
+<header class="page-header"><h1>Ajouter une classe</h1></header>
 
-        <a href="../index.php">Accueil</a>
-        <a href="listes_classes.php">La liste des classes</a>
-    </header>
-   <h2>Ajouter une classe :</h2>
+<div class="panel form-panel form-panel--short">
     <?php if ($erreur): ?>
-    <p style="color:red"><?= htmlspecialchars($erreur) ?></p>
-<?php endif; ?>
- <?php if ($message): ?>
-    <p style="color:green"><?= htmlspecialchars($message) ?></p>
-<?php endif; ?> 
-   <form method="post" action="">
-<label for="nom">Nom de classe :</label>
-<input type="text" id="nom" name="nom" maxlength="100" required><br>
-<input type="submit" name="Ajouter" value="ajouter">
-
-   </form>
-</body>
-</html>
+        <p class="notice notice--error" role="alert"><?= htmlspecialchars($erreur) ?></p>
+    <?php endif; ?>
+    <?php if ($message): ?>
+        <p class="notice notice--success" role="status"><?= htmlspecialchars($message) ?></p>
+    <?php endif; ?>
+    <form method="post">
+        <div class="field">
+            <label for="nom">Nom de la classe</label>
+            <input type="text" id="nom" name="nom" maxlength="100" required>
+        </div>
+        <div class="form-actions">
+            <button class="button" type="submit">Ajouter la classe</button>
+            <a class="button button--quiet" href="listes_classes.php">Voir les classes</a>
+        </div>
+    </form>
+</div>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>

@@ -15,45 +15,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $etudiants = $connexion->query(
     'SELECT id, nom, prenom, email FROM etudiants WHERE deleted = 1'
 )->fetchAll();
+
+$section = 'trash';
+$pageTitle = 'Corbeille';
+require __DIR__ . '/../includes/layout.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Corbeille</title>
-</head>
-<body>
-<h1>Corbeille</h1>
-<a href="listes_des_etudiants.php">Liste des étudiants</a>
-<table border="1">
-<thead>
+<header class="page-header">
+    <div>
+        <h1>Corbeille</h1>
+        <p><?= count($etudiants) ?> <?= count($etudiants) === 1 ? 'étudiant supprimé' : 'étudiants supprimés' ?></p>
+    </div>
+    <a class="button button--quiet" href="listes_des_etudiants.php">Liste des étudiants</a>
+</header>
 
-    <tr><th>id</th>
-    <th>nom</th>
-    <th>prenom</th>
-    <th>email</th>
-    <th>action</th></tr>
-</thead>
-
-<?php foreach ($etudiants as $etudiant): ?>
+<div class="panel table-panel">
+    <table class="data-table" aria-label="Étudiants dans la corbeille">
+        <thead>
+            <tr>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Adresse e-mail</th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if (!$etudiants): ?>
+                <tr><td class="empty-cell" colspan="3">La corbeille est vide.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($etudiants as $etudiant): ?>
                 <tr>
-                    <td><?= (int)$etudiant['id'] ?></td>
-                    <td><?= htmlspecialchars($etudiant['nom']) ?></td>
-                    <td><?= htmlspecialchars($etudiant['prenom']) ?></td>
-                    <td><?= htmlspecialchars($etudiant['email']) ?></td> 
                     <td>
-                        <form method="post" action="corbeille.php" >
+                        <span class="identity-name"><?= htmlspecialchars($etudiant['prenom'] . ' ' . $etudiant['nom']) ?></span>
+                        <span class="identity-id">#<?= (int)$etudiant['id'] ?></span>
+                    </td>
+                    <td class="cell-email"><?= htmlspecialchars($etudiant['email']) ?></td>
+                    <td class="cell-actions">
+                        <form method="post" action="corbeille.php">
                             <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
-                            <button type="submit">Restaurer</button>
+                            <button class="button button--quiet button--small" type="submit">Restaurer</button>
                         </form>
-
                     </td>
                 </tr>
-    
             <?php endforeach; ?>
-        
+        </tbody>
     </table>
-    
-</body>
-</html>
+</div>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>

@@ -8,36 +8,27 @@ if (empty($_SESSION['id'])) {
    exit;
 }
 
+$appPath = '';
+$section = 'home';
+$pageTitle = 'Tableau de bord';
+require __DIR__ . '/includes/layout.php';
 ?>
+<header class="page-header">
+    <h1>Tableau de bord</h1>
+</header>
 
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>student manager</title>
-    
-</head>
-<body>
-   <header>
-    <h1>Student Manager</h1>
-    <p class="desc"> Welcome to the home page</p>
-    <nav>
-        <a href="index.php">Accueil</a><br>
-        <a href="students/formulaire.php">Formulaire d'inscription</a><br>
-        <a href="students/listes_des_etudiants.php">Liste des étudiants</a><br>
-        <a href="classes/classes.php">Formulaire des classes</a><br>
-        <a href="classes/listes_classes.php">Liste des classes</a><br>
-        <a href="connection/logout.php">logout</a>
-    </nav>
-  </header>
- 
-<main>
-
-</main>
-    <footer>© 2026 Student Manager</footer>
-
-</body>
-</html>
+<section class="home-grid" aria-label="Gestion scolaire">
+    <article class="home-card">
+        <span class="feature-mark" aria-hidden="true"><span class="nav-icon nav-icon--students"></span></span>
+        <h2>Étudiants</h2>
+        <a class="feature-link" href="students/listes_des_etudiants.php">Liste des étudiants <span aria-hidden="true">→</span></a>
+        <a class="feature-link" href="students/formulaire.php">Nouvelle inscription <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="home-card home-card--classes">
+        <span class="feature-mark" aria-hidden="true"><span class="nav-icon nav-icon--classes"></span></span>
+        <h2>Classes</h2>
+        <a class="feature-link" href="classes/listes_classes.php">Liste des classes <span aria-hidden="true">→</span></a>
+        <a class="feature-link" href="classes/classes.php">Ajouter une classe <span aria-hidden="true">→</span></a>
+    </article>
+</section>
+<?php require __DIR__ . '/includes/layout_end.php'; ?>

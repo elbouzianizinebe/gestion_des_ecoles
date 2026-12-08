@@ -9,7 +9,16 @@ $etudiant = $stmt->fetch();
 
 if (!$etudiant) {
     http_response_code(404);
-    exit("Étudiant introuvable.");
+    $section = 'students';
+    $pageTitle = 'Étudiant introuvable';
+    $parentLink = true;
+    require __DIR__ . '/../includes/layout.php';
+    ?>
+    <header class="page-header"><h1>Étudiant introuvable</h1></header>
+    <a class="button button--quiet" href="listes_des_etudiants.php">Retour à la liste des étudiants</a>
+    <?php
+    require __DIR__ . '/../includes/layout_end.php';
+    exit;
 }
 
 $erreur = '';
@@ -54,69 +63,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $classes = $connexion->query('SELECT id_cls, nom FROM classes ORDER BY nom')->fetchAll();
+
+$section = 'students';
+$pageTitle = 'Modifier l’étudiant';
+$parentLink = true;
+require __DIR__ . '/../includes/layout.php';
 ?>
+<header class="page-header">
+    <div>
+        <h1>Modifier l’étudiant</h1>
+        <p><?= htmlspecialchars($etudiant['prenom'] . ' ' . $etudiant['nom']) ?></p>
+    </div>
+</header>
 
-<!DOCTYPE html>
-<html lang="fr">
-
-<head>
-    <meta charset="UTF-8">
-    <title>Modifier étudiant</title>
-</head>
-
-<body>
-
-    <h1>Modifier les données de l'étudiant</h1>
-
-    <a href="../index.php">Accueil</a>
-
+<div class="panel form-panel">
     <?php if ($erreur): ?>
-        <p style="color:red;">
-            <?= htmlspecialchars($erreur) ?>
-        </p>
+        <p class="notice notice--error" role="alert"><?= htmlspecialchars($erreur) ?></p>
     <?php endif; ?>
-
-    <h2>Modification</h2>
-
-    <form method="POST">
-
-        <label>Nom :</label>
-        <input type="text" name="nom"
-            value="<?= htmlspecialchars($nom) ?>" required>
-        <br>
-
-        <label>Prénom :</label>
-        <input type="text" name="prenom"
-            value="<?= htmlspecialchars($prenom) ?>" required>
-        <br>
-
-        <label>Email :</label>
-        <input type="email" name="email"
-            value="<?= htmlspecialchars($email) ?>" required>
-        <br>
-
-        <label for="class_id">Classe :</label>
-        <select id="class_id" name="class_id">
-            <option value="">Aucune classe</option>
-            <?php foreach ($classes as $classe): ?>
-                <option value="<?= (int)$classe['id_cls'] ?>" <?= (int)$classe['id_cls'] === (int)$classeId ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($classe['nom']) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-        <br>
-
-        <label>Nouveau mot de passe (facultatif) :</label>
-        <input type="password" name="new_mdp" minlength="6">
-        <br>
-
-        <label>Confirmer le nouveau mot de passe :</label>
-        <input type="password" name="confirmation" minlength="6">
-        <br>
-
-        <button type="submit">Modifier</button>
-
+    <form method="post">
+        <div class="form-fields form-fields--columns">
+            <div class="field">
+                <label for="nom">Nom</label>
+                <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($nom) ?>" required>
+            </div>
+            <div class="field">
+                <label for="prenom">Prénom</label>
+                <input type="text" id="prenom" name="prenom" value="<?= htmlspecialchars($prenom) ?>" required>
+            </div>
+            <div class="field">
+                <label for="email">Adresse e-mail</label>
+                <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required>
+            </div>
+            <div class="field">
+                <label for="class_id">Classe</label>
+                <select id="class_id" name="class_id">
+                    <option value="">Aucune classe</option>
+                    <?php foreach ($classes as $classe): ?>
+                        <option value="<?= (int)$classe['id_cls'] ?>" <?= (int)$classe['id_cls'] === (int)$classeId ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($classe['nom']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="field">
+                <label for="new_mdp">Nouveau mot de passe</label>
+                <input type="password" id="new_mdp" name="new_mdp" minlength="6" autocomplete="new-password"
+                       aria-describedby="password-hint">
+            </div>
+            <div class="field">
+                <label for="confirmation">Confirmer le mot de passe</label>
+                <input type="password" id="confirmation" name="confirmation" minlength="6" autocomplete="new-password">
+            </div>
+            <p class="field-hint field--full" id="password-hint">Laissez ces deux champs vides pour conserver le mot de passe actuel.</p>
+        </div>
+        <div class="form-actions">
+            <button class="button" type="submit">Enregistrer</button>
+            <a class="button button--quiet" href="listes_des_etudiants.php">Annuler</a>
+        </div>
     </form>
-
-</body>
-</html>
+</div>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>

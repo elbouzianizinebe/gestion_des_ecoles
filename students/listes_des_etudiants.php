@@ -10,63 +10,58 @@ $etudiants = $connexion->query(
      WHERE e.deleted = 0"
 )->fetchAll();
 
-
+$section = 'students';
+$pageTitle = 'Étudiants';
+require __DIR__ . '/../includes/layout.php';
 ?>
+<header class="page-header">
+    <div>
+        <h1>Étudiants</h1>
+        <p><?= count($etudiants) ?> <?= count($etudiants) === 1 ? 'étudiant inscrit' : 'étudiants inscrits' ?></p>
+    </div>
+    <a class="button" href="formulaire.php"><span aria-hidden="true">+</span> Nouvelle inscription</a>
+</header>
 
-<!DOCTYPE html>
-<html lang="fr">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liste des Étudiants</title>
-</head>
-
-<body>
-    <header>
-        <h1>Liste des Étudiants</h1>
-        <p>Bienvenue à la liste des étudiants !</p>
-        <a href="../index.php">Accueil</a><br>
-        <a href="formulaire.php">Formulaire</a><br>
-        <a href="listes_des_etudiants.php">Liste des étudiants</a><br>
-    </header>
-
-    <table border="1">
-        <caption>Liste de Modification:</caption>
+<div class="panel table-panel">
+    <table class="data-table" aria-label="Étudiants">
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Last Name</th>
-                <th>Email</th>
-                <th>Classe</th>
-                <th>Action</th>
-                <th>Action</th>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Adresse e-mail</th>
+                <th scope="col">Classe</th>
+                <th scope="col">Actions</th>
             </tr>
         </thead>
         <tbody>
+            <?php if (!$etudiants): ?>
+                <tr><td class="empty-cell" colspan="4">Aucun étudiant inscrit.</td></tr>
+            <?php endif; ?>
             <?php foreach ($etudiants as $etudiant): ?>
                 <tr>
-                    <td><?= (int)$etudiant['id'] ?></td>
-                    <td><?= htmlspecialchars($etudiant['nom']) ?></td>
-                    <td><?= htmlspecialchars($etudiant['prenom']) ?></td>
-                    <td><?= htmlspecialchars($etudiant['email']) ?></td>
-                    <td><?= htmlspecialchars($etudiant['classe_nom'] ?? '—') ?></td>
                     <td>
-                        <a href="modifier.php?id=<?= (int)$etudiant['id'] ?>">Modifier</a>
+                        <span class="identity-name"><?= htmlspecialchars($etudiant['prenom'] . ' ' . $etudiant['nom']) ?></span>
+                        <span class="identity-id">#<?= (int)$etudiant['id'] ?></span>
                     </td>
-                    <td>
-                        <form method="post" action="Supprimer.php">
-                            <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
-                            <button type="submit">supprimer</button>
-                        </form>
+                    <td class="cell-email"><?= htmlspecialchars($etudiant['email']) ?></td>
+                    <td class="cell-class">
+                        <?php if ($etudiant['classe_nom'] !== null): ?>
+                            <span class="class-label"><?= htmlspecialchars($etudiant['classe_nom']) ?></span>
+                        <?php else: ?>
+                            <span class="no-class">Non assigné</span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="cell-actions">
+                        <div class="table-actions">
+                            <a class="button button--quiet button--small" href="modifier.php?id=<?= (int)$etudiant['id'] ?>">Modifier</a>
+                            <form method="post" action="Supprimer.php">
+                                <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
+                                <button class="button button--danger button--small" type="submit">Supprimer</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
     </table>
-
-    <a href="corbeille.php">Corbeille</a>
-</body>
-
-</html>
+</div>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>

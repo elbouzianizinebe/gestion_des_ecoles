@@ -31,24 +31,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$section = 'classes';
+$pageTitle = 'Modifier la classe';
+$parentLink = true;
+require __DIR__ . '/../includes/layout.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier la classe</title>
-</head>
-<body>
-    <h1>Modifier la classe</h1>
-    <a href="listes_classes.php">La liste des classes</a>
+<header class="page-header"><h1>Modifier la classe</h1></header>
+
+<div class="panel form-panel form-panel--short">
     <?php if ($erreur): ?>
-        <p style="color:red"><?= htmlspecialchars($erreur) ?></p>
+        <p class="notice notice--error" role="alert"><?= htmlspecialchars($erreur) ?></p>
     <?php endif; ?>
     <form method="post">
-        <label for="nom">Nom de la classe :</label>
-        <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($nom) ?>" maxlength="100" required>
-        <button type="submit">Modifier la classe</button>
+        <div class="field">
+            <label for="nom">Nom de la classe</label>
+            <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($nom) ?>" maxlength="100" required>
+        </div>
+        <div class="form-actions">
+            <button class="button" type="submit">Enregistrer</button>
+            <a class="button button--quiet" href="listes_classes.php">Annuler</a>
+        </div>
     </form>
-</body>
-</html>
+</div>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>

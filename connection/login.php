@@ -1,6 +1,6 @@
 <?php
 session_start();
-require 'connexion.php';
+require __DIR__ . '/connexion.php';
 // require 'login.php';
 
 //if (!empty($_SESSION['id'])) {
@@ -19,7 +19,7 @@ $succes = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $email = trim($_POST['email'] ?? '');
-    $mdp = $_POST['mdp'];
+    $mdp = $_POST['mdp'] ?? '';
 
     // $stmt = $connexion->prepare("SELECT * FROM admin_etudiants WHERE email  like ?");
     // $stmt->execute([$email]);
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$email]);
     $admin_etudiant = $stmt->fetch();
 
-    if ($admin_etudiant == null || !password_verify($mdp, $admin_etudiant['mot_de_passe'])) {
+    if (!$admin_etudiant || !password_verify($mdp, $admin_etudiant['mot_de_passe'])) {
         $erreur = "the password is incorrect or the email don't exist";
     } else {
         session_regenerate_id(true);
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <br>
 
         <label>mot de passe :</label>
-        <input type="password" name="mdp" pattern="{6,}" minlength="6" required>
+        <input type="password" name="mdp" required>
         <br>
 
 

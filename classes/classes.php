@@ -5,21 +5,19 @@ $erreur = '';
 $message = '';
 
 
-if($_SERVER["REQUEST_METHOD"]=="POST"){
-$nom = trim($_POST['nom']);
-
-    $stmt = $connexion->prepare("SELECT * FROM classes where nom = ? ");
-    $stmt->execute([$nom]);
-    $existe = $stmt->fetch(PDO::FETCH_ASSOC);
-
- if ($existe) {
-        $erreur = "Cette classe existe déjà.";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nom = trim($_POST['nom'] ?? '');
+    if ($nom === '') {
+        $erreur = "Le nom de la classe est obligatoire.";
     } else {
-        $stmt = $connexion->prepare("INSERT INTO classes (nom) VALUES (?)");
-        $stmt->execute([$nom]);
-        $message = "classe ajoutée.";
+        try {
+            $stmt = $connexion->prepare("INSERT INTO classes (nom) VALUES (?)");
+            $stmt->execute([$nom]);
+            $message = "Classe ajoutée.";
+        } catch (PDOException $e) {
+            $erreur = $e->errorInfo[1] === 1062 ? "Cette classe existe déjà." : "Impossible d'ajouter la classe.";
+        }
     }
-
 }
 ?>
 <!DOCTYPE html>
@@ -33,6 +31,7 @@ $nom = trim($_POST['nom']);
     <header>
         <h1>Les Classes:</h1>
 
+        <a href="../index.php">Accueil</a>
         <a href="listes_classes.php">La liste des classes</a>
     </header>
    <h2>Ajouter une classe :</h2>
@@ -44,7 +43,7 @@ $nom = trim($_POST['nom']);
 <?php endif; ?> 
    <form method="post" action="">
 <label for="nom">Nom de classe :</label>
-<input type="text" id="nom" name="nom" required><br>
+<input type="text" id="nom" name="nom" maxlength="100" required><br>
 <input type="submit" name="Ajouter" value="ajouter">
 
    </form>

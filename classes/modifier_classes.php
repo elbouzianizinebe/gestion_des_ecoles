@@ -2,30 +2,34 @@
 require __DIR__ . '/../connection/connexion.php';
 require_once __DIR__ . '/../connection/auth.php';
 
-$erreur = null;
-$message = null;
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$stmt = $connexion->prepare('SELECT nom FROM classes WHERE id_cls = ?');
+$stmt->execute([$id]);
+$classe = $stmt->fetch();
 
+if (!$classe) {
+    header('Location: listes_classes.php');
+    exit;
+}
+
+$nom = $classe['nom'];
+$erreur = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $id_cls = isset($_POST['id_cls']) ? (int)$_POST['id_cls'] : null;
-    $nom = isset($_POST['nom']) ? trim($_POST['nom']) : null;
-
-    if ($id_cls && $nom!=='') {
-        $stmt = $connexion->prepare("UPDATE classes SET nom = ? WHERE id_cls = ?");
-        $resultat = $stmt->execute([$nom, $id_cls]);
-
-        if ($resultat) {
-            $message = "Classe modifiée avec succès.";
-        } else {
-            $erreur = "Erreur lors de la modification de la classe.";
-        }
+    $nom = trim($_POST['nom'] ?? '');
+    if ($nom === '') {
+        $erreur = "Le nom de la classe est obligatoire.";
     } else {
-        $erreur = "Tous les champs sont requis.";
+        try {
+            $stmt = $connexion->prepare('UPDATE classes SET nom = ? WHERE id_cls = ?');
+            $stmt->execute([$nom, $id]);
+            header('Location: listes_classes.php');
+            exit;
+        } catch (PDOException $e) {
+            $erreur = $e->errorInfo[1] === 1062 ? "Cette classe existe déjà." : "Impossible de modifier la classe.";
+        }
     }
 }
-$stmt = $connexion->prepare("SELECT * FROM classes");
-$stmt->execute();
-$classes = $stmt->fetchAll();
 
 ?>
 <!DOCTYPE html>
@@ -33,25 +37,18 @@ $classes = $stmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Modifier la classe</title>
 </head>
 <body>
-        <?php if ($message): ?>
-        <p style="color:green"><?= htmlspecialchars($message) ?></p>
-    <?php endif; ?>
+    <h1>Modifier la classe</h1>
+    <a href="listes_classes.php">La liste des classes</a>
     <?php if ($erreur): ?>
         <p style="color:red"><?= htmlspecialchars($erreur) ?></p>
     <?php endif; ?>
-    <?php foreach ($classes as $classe): ?>
-   <form method="post" action="listes_classes.php">
-    <label>Ancien Nom:</label><br>
-    <input type="text" name="nom" value="<?= htmlspecialchars($classe['nom']) ?>" required>
-    <input type="hidden" name="id_cls" value="<?= (int)$classe['id_cls'] ?>"><br>
-    <label>nouveau Nom:</label><br>
-    <input type="text" name="nom" required><br>
-    <button type="submit">Modifier la classe</button>
-       </form>
-    <?php endforeach; ?>
- 
+    <form method="post">
+        <label for="nom">Nom de la classe :</label>
+        <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($nom) ?>" maxlength="100" required>
+        <button type="submit">Modifier la classe</button>
+    </form>
 </body>
 </html>

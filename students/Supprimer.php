@@ -1,16 +1,12 @@
-<?php 
+<?php
 require __DIR__ . '/../connection/connexion.php';
+require __DIR__ . '/../connection/auth.php';
 
-$erreur = '';
-if ($_SERVER["REQUEST_METHOD"] === "POST"){  
-if (isset($_POST["id"]))
-{
-   $id = $_POST["id"];
-   $stmt = $connexion->prepare(" UPDATE etudiants SET deleted = 1 WHERE ID = ? " );
-   $stmt->execute([$id]);
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $id > 0) {
+    $stmt = $connexion->prepare('UPDATE etudiants SET deleted = 1 WHERE id = ?');
+    $stmt->execute([$id]);
+}
 
-   header("Location: listes_des_etudiants.php");
-    exit();
-}
-}
-?>
+header('Location: listes_des_etudiants.php');
+exit;

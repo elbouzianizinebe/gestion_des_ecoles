@@ -53,12 +53,11 @@ $etudiants = $connexion->query(
                     <td><?= htmlspecialchars($etudiant['email']) ?></td>
                     <td><?= htmlspecialchars($etudiant['classe_nom'] ?? '—') ?></td>
                     <td>
-                        <a href="modifier.php?id=<?= (int)$etudiant['id_cls'] ?>">Modifier</a>
+                        <a href="modifier.php?id=<?= (int)$etudiant['id'] ?>">Modifier</a>
                     </td>
                     <td>
                         <form method="post" action="Supprimer.php">
                             <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
-                            <input type="hidden" name="deleted" value="1">
                             <button type="submit">supprimer</button>
                         </form>
                     </td>
@@ -67,10 +66,7 @@ $etudiants = $connexion->query(
         </tbody>
     </table>
 
-    <form method="post" action="corbeille.php">
-        <input type="hidden" name="deleted" value="1">
-        <button type="submit">corbeille</button>
-    </form>
+    <a href="corbeille.php">Corbeille</a>
 </body>
 
 </html>

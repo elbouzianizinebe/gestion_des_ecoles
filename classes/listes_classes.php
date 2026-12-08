@@ -1,12 +1,24 @@
 <?php
 require __DIR__ . '/../connection/connexion.php';
 require_once __DIR__ . '/../connection/auth.php';
-$erreur =''; 
-$message = '';
 
-$stmt=$connexion->prepare("SELECT * FROM classes ");
-$stmt->execute();
-$classes = $stmt->fetchAll();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = filter_input(INPUT_POST, 'id_cls', FILTER_VALIDATE_INT);
+    if ($id > 0) {
+        $stmt = $connexion->prepare('DELETE FROM classes WHERE id_cls = ?');
+        $stmt->execute([$id]);
+    }
+    header('Location: listes_classes.php');
+    exit;
+}
+
+$classes = $connexion->query(
+    'SELECT c.id_cls, c.nom, COUNT(e.id) AS nombre_etudiants
+     FROM classes c
+     LEFT JOIN etudiants e ON e.class_id = c.id_cls AND e.deleted = 0
+     GROUP BY c.id_cls, c.nom
+     ORDER BY c.nom'
+)->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -20,14 +32,15 @@ $classes = $stmt->fetchAll();
    <header>
     <h1>La Liste Des Classe: </h1>
     <p> Bienvenue à votre liste de classe ! 🎓</p>
-    <a href="classes.php">formulaire d'ajout de classe</a>
-    <a href="listes_classes.php">La Liste des classes</a>
+    <a href="../index.php">Accueil</a>
+    <a href="classes.php">Ajouter une classe</a>
    </header>
    <table border="1">
     <thead>
         <tr>
             <th>ID</th>
             <th>nom</th>
+            <th>Étudiants</th>
             <th>Action</th>
         </tr>
     </thead>
@@ -36,10 +49,12 @@ $classes = $stmt->fetchAll();
             <tr>
                 <td><?= (int)$classe['id_cls'] ?></td>
                 <td><?= htmlspecialchars($classe['nom']) ?></td>
+                <td><?= (int)$classe['nombre_etudiants'] ?></td>
                 <td>
-                    <form method="post" action="modifier_classes.php">
+                    <a href="modifier_classes.php?id=<?= (int)$classe['id_cls'] ?>">Modifier</a>
+                    <form method="post" action="listes_classes.php">
                         <input type="hidden" name="id_cls" value="<?= (int)$classe['id_cls'] ?>">
-                        <input type="submit" value="Modifier la classe">
+                        <button type="submit">Supprimer</button>
                     </form>
                 </td>
             </tr>

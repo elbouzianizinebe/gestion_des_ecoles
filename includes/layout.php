@@ -4,11 +4,17 @@ $navigation = [
     'home' => ['Accueil', 'index.php'],
     'students' => ['Étudiants', 'students/listes_des_etudiants.php'],
     'classes' => ['Classes', 'classes/listes_classes.php'],
+    'profs' => ['profs', 'profs/listes_des_prof.php'],
+    'modules' => ['Modules', 'modules/liste_modules.php'],
     'trash' => ['Corbeille', 'students/corbeille.php'],
+    'trash_classes' => ['Corbeille des classes', 'classes/corbeille_classes.php'],
+ 
+
 ];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +22,7 @@ $navigation = [
     <title><?= htmlspecialchars($pageTitle) ?> · Gestion scolaire</title>
     <link rel="stylesheet" href="<?= $appPath ?>style.css">
 </head>
+
 <body class="app">
     <a class="skip-link" href="#contenu">Aller au contenu</a>
     <aside class="sidebar">
@@ -26,7 +33,7 @@ $navigation = [
         <nav class="primary-nav" aria-label="Navigation principale">
             <?php foreach ($navigation as $key => [$label, $path]): ?>
                 <a href="<?= $appPath . $path ?>" <?= $section === $key ? 'aria-current="true"' : '' ?>>
-                    <span class="nav-icon nav-icon--<?= $key ?>" aria-hidden="true"></span>
+                    <span class="nav-icon nav-icon--<?= $key === 'trash_classes' ? 'trash' : $key ?>" aria-hidden="true"></span>
                     <?= $label ?>
                 </a>
             <?php endforeach; ?>
@@ -37,7 +44,7 @@ $navigation = [
     </aside>
     <div class="workspace">
         <header class="topbar">
-            <nav class="breadcrumb" aria-label="Fil d’Ariane">
+            <nav class="breadcrumb" aria-label="Fil d'Ariane">
                 <?php if ($section !== 'home'): ?>
                     <a href="<?= $appPath ?>index.php">Accueil</a><span aria-hidden="true">/</span>
                 <?php endif; ?>

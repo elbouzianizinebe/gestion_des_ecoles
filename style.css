@@ -370,3 +370,24 @@ h1 { font-size: clamp(36px, 4.5vw, 58px); }
     .primary-nav { justify-content: space-between; }
     .primary-nav .nav-icon { display: none; }
 }
+.nav-icon--modules {
+  display: inline-block;
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
+.nav-icon--modules::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow:
+    12px 0 0 currentColor,
+    0 12px 0 currentColor,
+    12px 12px 0 currentColor;
+}

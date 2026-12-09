@@ -1,0 +1,68 @@
+<?php
+require __DIR__ . '/../connection/connexion.php';
+require __DIR__ . '/../connection/auth.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = filter_input(INPUT_POST, 'id_md', FILTER_VALIDATE_INT);
+    if ($id !== false && $id !== null && $id > 0) {
+        $stmt = $connexion->prepare('UPDATE modules SET md_deleted = 1 WHERE id_md = ?');
+        $stmt->execute([$id]);
+    }
+    header('Location: liste_modules.php');
+    exit;
+}
+
+$stmt = $connexion->prepare('SELECT * FROM modules where md_deleted = 0');
+$stmt->execute();
+$modules = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$section = 'module';
+$pageTitle = 'Modules';
+require __DIR__ . '/../includes/layout.php';
+?>
+
+<head>
+    <div>
+        <h1>Modules</h1>
+        <p><?= count($modules) ?> <?= count($modules) === 1 ? 'module' : 'modules' ?></p>
+    </div>
+    <a class="button" href="creer_modules.php"><span aria-hidden="true">+</span> Ajouter un module</a>
+    <a class="button" href="corbeille_modules.php"><span aria-hidden="true">🗑️</span> Corbeille</a>
+</head>
+<div class="panel table-panel">
+    <table class="data-table" aria-label="Modules">
+        <thead>
+            <tr>
+                <th>module</th>
+                <th>action</th>
+                <th>action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if (!$modules): ?>
+                <tr>
+                    <td class="empty-cell" colspan="3">Aucune module pour le moment.</td>
+                </tr>
+            <?php else: ?>
+                <?php foreach ($modules as $module): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($module['nom']) ?></td>
+
+                        <td class="cell-actions">
+                            <div class="table-actions">
+                                <a class="button button--quiet button--small" href="modifier_modules.php?id=<?= (int)$module['id_md'] ?>">Modifier</a>
+
+                            </div>
+                        </td>
+                        <td class="cell-actions">
+                            <div class="table-actions">
+                                <form method="post" action="liste_modules.php">
+                                    <input type="hidden" name="id_md" value="<?= (int)$module['id_md'] ?>">
+                                    <button class="button button--danger button--small" type="submit">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </tbody>

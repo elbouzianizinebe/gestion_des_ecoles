@@ -5,7 +5,8 @@ require __DIR__ . '/../connection/auth.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     if ($id > 0) {
-        $stmt = $connexion->prepare('UPDATE etudiants SET deleted = 0 WHERE id = ?');
+        $stmt = $connexion->prepare('
+  UPDATE etudiants SET deleted = 0 WHERE id = ?');
         $stmt->execute([$id]);
     }
     header('Location: corbeille.php');
@@ -13,7 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $etudiants = $connexion->query(
-    'SELECT id, nom, prenom, email FROM etudiants WHERE deleted = 1'
+    'SELECT e.id, e.nom, e.prenom, e.email, c.nom AS classe_nom
+     FROM etudiants e
+     LEFT JOIN classes c ON e.class_id = c.id_cls
+     WHERE e.deleted = 1'
 )->fetchAll();
 
 $section = 'trash';
@@ -34,12 +38,13 @@ require __DIR__ . '/../includes/layout.php';
             <tr>
                 <th scope="col">Étudiant</th>
                 <th scope="col">Adresse e-mail</th>
+                 <th scope="col">Classe</th>
                 <th scope="col">Action</th>
             </tr>
         </thead>
         <tbody>
             <?php if (!$etudiants): ?>
-                <tr><td class="empty-cell" colspan="3">La corbeille est vide.</td></tr>
+                <tr><td class="empty-cell" colspan="4">La corbeille est vide.</td></tr>
             <?php endif; ?>
             <?php foreach ($etudiants as $etudiant): ?>
                 <tr>
@@ -48,6 +53,13 @@ require __DIR__ . '/../includes/layout.php';
                         <span class="identity-id">#<?= (int)$etudiant['id'] ?></span>
                     </td>
                     <td class="cell-email"><?= htmlspecialchars($etudiant['email']) ?></td>
+                  <td class="cell-class">
+                        <?php if ($etudiant['classe_nom'] !== null): ?>
+                            <span class="class-label"><?= htmlspecialchars($etudiant['classe_nom']) ?></span>
+                        <?php else: ?>
+                            <span class="no-class">Non assigné</span>
+                        <?php endif; ?>
+                    </td>
                     <td class="cell-actions">
                         <form method="post" action="corbeille.php">
                             <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">

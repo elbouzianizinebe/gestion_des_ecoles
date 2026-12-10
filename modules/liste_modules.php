@@ -34,6 +34,8 @@ require __DIR__ . '/../includes/layout.php';
         <thead>
             <tr>
                 <th>module</th>
+                <th>classe</th>
+                
                 <th>action</th>
                 <th>action</th>
             </tr>

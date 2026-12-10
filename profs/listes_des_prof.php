@@ -12,9 +12,16 @@ require __DIR__ . '/../connection/auth.php';
     exit;
 }
 
-$stmt = $connexion->prepare("SELECT * FROM profs WHERE pf_deleted = 0");
+$stmt = $connexion->prepare("
+ SELECT p.id_pr AS id, p.nom, p.prenom, p.email,
+           GROUP_CONCAT(m.nom SEPARATOR ', ') AS module_nom
+    FROM profs p
+    LEFT JOIN modules m ON m.id_pr = p.id_pr AND m.md_deleted = 0
+    WHERE p.pf_deleted = 0
+    GROUP BY p.id_pr, p.nom, p.prenom, p.email
+");
 $stmt->execute();
-$profs = $stmt->fetchAll();
+$profs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $section = 'profs';
 $pageTitle ='professeurs';
 require __DIR__ . '/../includes/layout.php';
@@ -35,6 +42,7 @@ require __DIR__ . '/../includes/layout.php';
             <tr>
                 <th scope="col">Professeur</th>
                 <th scope="col">Adresse e-mail</th>
+                <th scope="col">module</th>
                 <th scope="col">Actions</th>
                 <th scope="col">Actions</th>
             </tr>
@@ -51,13 +59,14 @@ require __DIR__ . '/../includes/layout.php';
                     <?= htmlspecialchars($prof['prenom']) ?>
                 </td>
                         <td><?= htmlspecialchars($prof['email']) ?></td>
+                        <td><?= htmlspecialchars($prof['module_nom']) ?></td>
                         <td>
-                            <a href="modifier_prof.php?id=<?= $prof['id_pr'] ?>">Modifier</a>
+                            <a href="modifier_prof.php?id=<?= $prof['id'] ?>">Modifier</a>
                             </td>
                  <td class="cell-actions">
                             <div class="table-actions">
                                 <form method="post" action="listes_des_prof.php">
-                                    <input type="hidden" name="id_pr" value="<?= (int)$prof['id_pr'] ?>">
+                                    <input type="hidden" name="id_pr" value="<?= (int)$prof['id'] ?>">
                                     <button class="button button--danger button--small" type="submit">Supprimer</button>
                                 </form>
                             </div>

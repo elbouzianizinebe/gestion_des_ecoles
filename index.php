@@ -30,11 +30,18 @@ require __DIR__ . '/includes/layout.php';
         <a class="feature-link" href="classes/listes_classes.php">Liste des classes <span aria-hidden="true">→</span></a>
         <a class="feature-link" href="classes/classes.php">Ajouter une classe <span aria-hidden="true">→</span></a>
     </article>
-    <article class="home-card home-card--modules">
+   
+     <article class="home-card home-card--modules">
         <span class="feature-mark" aria-hidden="true"><span class="nav-icon nav-icon--modules"></span></span>
         <h2>Modules</h2>
         <a class="feature-link" href="modules/liste_modules.php"> Liste des modules<span  aria-hidden="true">→</span></a>
         <a class="feature-link" href="modules/creer_modules.php">ajouter un module<span  aria-hidden="true">→</span></a>
+    </article>
+     <article class="home-card home-card--modules">
+        <span class="feature-mark" aria-hidden="true"><span class="nav-icon nav-icon--modules"></span></span>
+        <h2>Professeurs</h2>
+        <a class="feature-link" href="profs/listes_des_profs.php"> Liste des professeurs<span  aria-hidden="true">→</span></a>
+        <a class="feature-link" href="profs/ajout_prof.php">ajouter un professeur<span  aria-hidden="true">→</span></a>
     </article>
 </section>
 <?php require __DIR__ . '/includes/layout_end.php'; ?>

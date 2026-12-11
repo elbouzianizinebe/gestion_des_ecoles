@@ -8,23 +8,23 @@ $stmt->execute([$id_pr]);
 $profs = $stmt->fetch();
 
 if (!$profs) {
-    header('Location: listes_de_profs.php');
+    header('Location: listes_des_prof.php');
     exit;
 }
 $nom = $profs['nom'];
 $prenom = $profs['prenom'];
 $erreur = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nom = trim($_POST['nom'] ?? '');
     $prenom = trim($_POST['prenom'] ?? '');
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if ($nom === '') {
-        $erreur = "Le nom du professeur est obligatoire.";
+    if ($nom === '' || $prenom === '') {
+        $erreur = "Le nom et le prénom du professeur sont obligatoires.";
     } else {
         try {
             $stmt = $connexion->prepare('UPDATE profs SET nom = ?, prenom = ? WHERE id_pr = ?');
             $stmt->execute([$nom, $prenom, $id_pr]);
-            header('Location: listes_de_profs.php');
+            header('Location: listes_des_prof.php');
             exit;
         } catch (PDOException $e) {
             $erreur = $e->errorInfo[1] === 1062 ? "Ce professeur existe déjà." : "Impossible de modifier le professeur.";
@@ -38,6 +38,9 @@ $parentLink = true;
 require __DIR__ . '/../includes/layout.php';
 ?>
 <header class="page-header"><h1>Modifier le professeur</h1></header>
+<?php if ($erreur): ?>
+    <p class="notice notice--error" role="alert"><?= htmlspecialchars($erreur) ?></p>
+<?php endif; ?>
 <form method="post">
      <div class="field">
     <label for="nom">Nom Du Professeur:</label>

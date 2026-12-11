@@ -12,30 +12,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-$stmt = $connexion->prepare('SELECT * FROM modules where md_deleted = 0');
+$stmt = $connexion->prepare('SELECT m.id_md,
+       m.nom        AS nom,
+       c.nom        AS classe,
+       p.prenom     AS prof,
+       p.nom        AS nom_prof
+FROM modules m
+JOIN classes c ON c.id_cls = m.id_cls
+JOIN profs   p ON p.id_pr  = m.id_pr
+WHERE m.md_deleted = 0
+ORDER BY m.nom;');
 $stmt->execute();
 $modules = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$section = 'module';
+$section = 'modules';
 $pageTitle = 'Modules';
 require __DIR__ . '/../includes/layout.php';
 ?>
 
-<head>
+<header class="page-header">
     <div>
         <h1>Modules</h1>
         <p><?= count($modules) ?> <?= count($modules) === 1 ? 'module' : 'modules' ?></p>
     </div>
     <a class="button" href="creer_modules.php"><span aria-hidden="true">+</span> Ajouter un module</a>
     <a class="button" href="corbeille_modules.php"><span aria-hidden="true">🗑️</span> Corbeille</a>
-</head>
+</header>
 <div class="panel table-panel">
     <table class="data-table" aria-label="Modules">
         <thead>
             <tr>
                 <th>module</th>
                 <th>classe</th>
-                
+                <th>prof</th>
                 <th>action</th>
                 <th>action</th>
             </tr>
@@ -49,7 +58,8 @@ require __DIR__ . '/../includes/layout.php';
                 <?php foreach ($modules as $module): ?>
                     <tr>
                         <td><?= htmlspecialchars($module['nom']) ?></td>
-
+                        <td><?= htmlspecialchars($module['classe']) ?></td>
+                        <td><?= htmlspecialchars($module['prof']) ?></td>
                         <td class="cell-actions">
                             <div class="table-actions">
                                 <a class="button button--quiet button--small" href="modifier_modules.php?id=<?= (int)$module['id_md'] ?>">Modifier</a>

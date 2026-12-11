@@ -8,7 +8,7 @@ $stmt->execute([$id_md]);
 $modules = $stmt->fetch();
 
 if (!$modules) {
-    header('Location: listes_de_modules.php');
+    header('Location: liste_modules.php');
     exit;
 }
 $nom = $modules['nom'];
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $connexion->prepare('UPDATE modules SET nom = ? WHERE id_md = ?');
             $stmt->execute([$nom, $id_md]);
-            header('Location: listes_de_modules.php');
+            header('Location: liste_modules.php');
             exit;
         } catch (PDOException $e) {
             $erreur = $e->errorInfo[1] === 1062 ? "Ce module existe déjà." : "Impossible de modifier le module.";
@@ -36,7 +36,10 @@ $parentLink = true;
 require __DIR__ . '/../includes/layout.php';
 ?>
 <header class="page-header"><h1>Modifier le module</h1></header>
-<form>
+<?php if ($erreur): ?>
+    <p class="notice notice--error" role="alert"><?= htmlspecialchars($erreur) ?></p>
+<?php endif; ?>
+<form method="post">
      <div class="field">
     <label for="nom">Nom Du Module:</label>
     <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($nom) ?>" maxlength="100" required>

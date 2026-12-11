@@ -28,9 +28,10 @@ require __DIR__ . '/../includes/layout.php';
 <header class="page-header">
     <div>
         <h1>Classes</h1>
-        <p><?= count($classes) ?> <?= count($classes) === 1 ? 'classe' : 'classes' ?></p>
+        <p><?= count($classes) ?> <?= count($classes) === 0 ? 'classe' : 'classes' ?></p>
     </div>
     <a class="button" href="classes.php"><span aria-hidden="true">+</span> Ajouter une classe</a>
+    <a class="button" href="corbeille_classes.php"><span aria-hidden="true">🗑️</span> Corbeille</a>
 </header>
 
 <div class="panel table-panel">

@@ -28,9 +28,9 @@ require __DIR__ . '/../includes/layout.php';
 <header class="page-header">
     <div>
         <h1>Corbeille</h1>
-        <p><?= count($classes) ?> <?= count($classes) === 1 ? 'classe supprimée' : 'classes supprimées' ?></p>
+        <p><?= count($classes) ?> <?= count($classes) === 0 ? 'classe supprimée' : 'classes supprimées' ?></p>
     </div>
-    <a class="button button--quiet" href="listes_des_classes.php">Liste des classes</a>
+    <a class="button button--quiet" href="listes_classes.php">Liste des classes</a>
 </header>
 <h1>Corbeille des classes</h1>
 

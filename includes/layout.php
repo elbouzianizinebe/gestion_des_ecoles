@@ -7,7 +7,7 @@ $navigation = [
     'profs' => ['profs', 'profs/listes_des_prof.php'],
     'modules' => ['Modules', 'modules/liste_modules.php'],
     'trash' => ['Corbeille', 'students/corbeille.php'],
-    'trash_classes' => ['Corbeille des classes', 'classes/corbeille_classes.php'],
+    
  
 
 ];

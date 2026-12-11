@@ -14,7 +14,7 @@ require __DIR__ . '/../connection/auth.php';
 
 $stmt = $connexion->prepare("
  SELECT p.id_pr AS id, p.nom, p.prenom, p.email,
-           GROUP_CONCAT(m.nom SEPARATOR ', ') AS module_nom
+    GROUP_CONCAT(m.nom SEPARATOR ', ') AS module_nom
     FROM profs p
     LEFT JOIN modules m ON m.id_pr = p.id_pr AND m.md_deleted = 0
     WHERE p.pf_deleted = 0
@@ -59,7 +59,7 @@ require __DIR__ . '/../includes/layout.php';
                     <?= htmlspecialchars($prof['prenom']) ?>
                 </td>
                         <td><?= htmlspecialchars($prof['email']) ?></td>
-                        <td><?= htmlspecialchars($prof['module_nom']) ?></td>
+                        <td><?= htmlspecialchars($prof['module_nom'] ?? '') ?></td>
                         <td>
                             <a href="modifier_prof.php?id=<?= $prof['id'] ?>">Modifier</a>
                             </td>

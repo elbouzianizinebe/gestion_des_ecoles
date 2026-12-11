@@ -3,12 +3,13 @@ require __DIR__ . '/../connection/connexion.php';
 require __DIR__ . '/../connection/auth.php';
 $erreur='';
 $message='';
- $nom = trim($_POST['nom'] ?? '');
-       $prenom = trim($_POST['prenom'] ?? '');
-    $email = trim($_POST['email'] ?? '');
+$nom = trim($_POST['nom'] ?? '');
+$prenom = trim($_POST['prenom'] ?? '');
+$email = trim($_POST['email'] ?? '');
+$module_id = trim($_POST['module_id'] ?? '');
 if ($_SERVER['REQUEST_METHOD'] === 'POST'){
      
-    if ($nom === ''&& $prenom === '' && $email === '') {
+    if ($nom === '' || $prenom === '' || $email === '' || $module_id === '') {
         $erreur = "Tous les champs sont obligatoires.";
     }
     elseif (!filter_var($email , FILTER_VALIDATE_EMAIL)){
@@ -17,13 +18,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         try {
             $stmt = $connexion->prepare("INSERT INTO profs (nom, prenom, email) VALUES (?, ?, ?)");
             $stmt->execute([$nom, $prenom, $email]);
+            $prof_id = $connexion->lastInsertId();
+            $stmt = $connexion->prepare("UPDATE modules SET id_pr = ? WHERE id_md = ?");
+            $stmt->execute([$prof_id, $module_id]);
             $message = "Professeur ajouté.";
+            header('Location: listes_des_prof.php');
+            exit;
         } catch (PDOException $e) {
             $erreur = $e->errorInfo[1] === 1062 ? "Ce professeur existe déjà." : "Impossible d'ajouter le professeur.";
         }
     }
 }
-$profs = $connexion->query('SELECT *FROM profs')->fetchAll();
+$modules = $connexion->query('SELECT id_md, nom FROM modules  ORDER BY nom')->fetchAll();
 $section = 'profs';
 $pageTitle = 'Nouvelle inscription';
 $parentLink = true;
@@ -48,8 +54,20 @@ require __DIR__ . '/../includes/layout.php';
                 <label for="email">Adresse e-mail</label>
                 <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required>
             </div><br>
+           <div class="field">
+    <label for="module_id">Module</label>
+    <select id="module_id" name="module_id" required>
+        <option value="">Aucun</option>
+        <?php foreach ($modules as $module): ?>
+            <option value="<?= htmlspecialchars($module['id_md']) ?>" <?= (string)$module['id_md'] === $module_id ? 'selected' : '' ?>>
+                <?= htmlspecialchars($module['nom']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+</div>
+</div>
              <div class="form-actions">
-            <a class="button" type="submit" name="inscrire" href="listes_des_prof.php">Inscrire le prof</button>
-            <a class="button button--quiet" href="listes_des_etudiants.php">Annuler</a>
+          <button class="button" type="submit" name="inscrire">Inscrire le prof</button>
+            <a class="button button--quiet" href="listes_des_prof.php">Annuler</a>
         </div>
     </form>

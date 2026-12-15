@@ -45,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
 }
 
 
-$classes = $connexion->query('SELECT id_cls, nom FROM classes ORDER BY nom')->fetchAll();
+$classes = $connexion->query('SELECT id_cls, nom FROM classes WHERE class_deleted = 0 ORDER BY nom')->fetchAll();
 
 $section = 'students';
 $pageTitle = 'Nouvelle inscription';

@@ -3,7 +3,7 @@ require __DIR__ . '/../connection/connexion.php';
 require_once __DIR__ . '/../connection/auth.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-$stmt = $connexion->prepare('SELECT nom FROM classes WHERE id_cls = ?');
+$stmt = $connexion->prepare('SELECT nom FROM classes WHERE id_cls = ? AND class_deleted = 0');
 $stmt->execute([$id]);
 $classe = $stmt->fetch();
 

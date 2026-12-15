@@ -4,16 +4,16 @@ require_once __DIR__ . '/../connection/auth.php';
 
 $erreur = '';
 $id_md = $nom = $email = '';
-$id_cls = null;
-$id_pr = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id_md = filter_input(INPUT_POST, 'id_md',FILTER_VALIDATE_INT );
-    $id_cls = filter_input(INPUT_POST, 'id_cls', FILTER_VALIDATE_INT);
-    $id_pr = filter_input(INPUT_POST, 'id_pr', FILTER_VALIDATE_INT);
+
     $nom = trim($_POST['nom'] ??'');
-     
-    if ($nom == '' || $id_cls == '' || $id_pr == ''){
+     $id_cls = ($_POST['id_cls'] ?? '') !== '' ? filter_var($_POST['id_cls'], FILTER_VALIDATE_INT) : null;
+    $id_pr  = ($_POST['id_pr']  ?? '') !== '' ? filter_var($_POST['id_pr'],  FILTER_VALIDATE_INT) : null;
+
+  
+    if ($nom == '' || $id_pr == ''){
     $erreur = "Toutes les champs sont obligatoires.";
     }
     else{
@@ -26,9 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (PDOException $e) {
     error_log($e->getMessage());
 
-    if ($e->getCode() == '23000') {
-
-        $erreur = "Impossible d'ajouter: classe inexistante ou module déjà existant.";
+      if (($e->errorInfo[1] ?? 0) == 1062) {
+        $erreur = "Ce module existe déjà.";
     } else {
         $erreur = "Erreur lors de l'ajout du module.";
     }
@@ -36,8 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
 }
 }
-$classes = $connexion->query('SELECT id_cls, nom FROM classes ORDER BY nom')->fetchAll();
-$profs = $connexion->query('SELECT id_pr, nom, prenom FROM profs ORDER BY nom')->fetchAll();
+$classes = $connexion->query('SELECT id_cls, nom FROM classes WHERE class_deleted = 0 ORDER BY nom')->fetchAll();
+$profs = $connexion->query('SELECT id_pr, nom, prenom FROM profs WHERE pf_deleted = 0 ORDER BY nom')->fetchAll();
 $section = 'modules';
 $pageTitle = 'Nouveau module';
 $parentLink = true;
@@ -56,7 +55,7 @@ require __DIR__ . '/../includes/layout.php';
                 <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($nom) ?>" required>
             </div>
              <div class="field">
-                <label for="class_id">Classe</label>
+                <label for="id_cls">Classe</label>
                 <select id="id_cls" name="id_cls">
                     <option value="">Aucune classe</option>
                     <?php foreach ($classes as $classe): ?>
@@ -78,8 +77,11 @@ require __DIR__ . '/../includes/layout.php';
                     <?php endforeach; ?>
                 </select>
                 </div>
-                 <div class="form-actions">
+        </div>
+        <div class="form-actions">
             <button class="button" type="submit" name="inscrire">ajoute module</button>
             <a class="button button--quiet" href="liste_modules.php">Annuler</a>
         </div>
-        </form>
+    </form>
+</div>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>

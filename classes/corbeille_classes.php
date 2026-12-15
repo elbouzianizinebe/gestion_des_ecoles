@@ -4,10 +4,15 @@ require __DIR__ . '/../connection/auth.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'id_cls', FILTER_VALIDATE_INT);
+    $action = $_POST['action'] ?? '';
     if ($id > 0) {
-        $stmt = $connexion->prepare('
-  UPDATE classes SET class_deleted = 0 WHERE id_cls = ?');
-        $stmt->execute([$id]);
+        if ($action === 'supprimer') {
+            $stmt = $connexion->prepare('DELETE FROM classes WHERE id_cls = ? AND class_deleted = 1');
+            $stmt->execute([$id]);
+        } else {
+            $stmt = $connexion->prepare('UPDATE classes SET class_deleted = 0 WHERE id_cls = ?');
+            $stmt->execute([$id]);
+        }
     }
     header('Location: corbeille_classes.php');
     exit;
@@ -28,7 +33,7 @@ require __DIR__ . '/../includes/layout.php';
 <header class="page-header">
     <div>
         <h1>Corbeille</h1>
-        <p><?= count($classes) ?> <?= count($classes) === 0 ? 'classe supprimée' : 'classes supprimées' ?></p>
+        <p><?= count($classes) ?> <?= count($classes) === 1 ? 'classe supprimée' : 'classes supprimées' ?></p>
     </div>
     <a class="button button--quiet" href="listes_classes.php">Liste des classes</a>
 </header>
@@ -46,11 +51,14 @@ require __DIR__ . '/../includes/layout.php';
             <?php foreach ($classes as $classe): ?>
                 <tr>
                     <td><?= htmlspecialchars($classe['nom']) ?></td>
-                    <td>
-                        <form method="post">
-                            <input type="hidden" name="id_cls" value="<?= (int)$classe['id_cls'] ?>">
-                            <button class="button button--quiet button--small" type="submit">Restaurer</button>
-                        </form>
+                    <td class="cell-actions">
+                        <div class="table-actions">
+                            <form method="post" class="table-actions">
+                                <input type="hidden" name="id_cls" value="<?= (int)$classe['id_cls'] ?>">
+                                <button class="button button--quiet button--small" type="submit" name="action" value="restaurer">Restaurer</button>
+                                <button class="button button--danger button--small" type="submit" name="action" value="supprimer">Supprimer</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>

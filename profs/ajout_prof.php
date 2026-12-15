@@ -16,20 +16,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         $erreur = "email invalide.";
     } else {
         try {
+            $connexion->beginTransaction();
             $stmt = $connexion->prepare("INSERT INTO profs (nom, prenom, email) VALUES (?, ?, ?)");
             $stmt->execute([$nom, $prenom, $email]);
             $prof_id = $connexion->lastInsertId();
             $stmt = $connexion->prepare("UPDATE modules SET id_pr = ? WHERE id_md = ?");
             $stmt->execute([$prof_id, $module_id]);
+            $connexion->commit();
             $message = "Professeur ajouté.";
             header('Location: listes_des_prof.php');
             exit;
         } catch (PDOException $e) {
+            if ($connexion->inTransaction()) {
+                $connexion->rollBack();
+            }
             $erreur = $e->errorInfo[1] === 1062 ? "Ce professeur existe déjà." : "Impossible d'ajouter le professeur.";
         }
     }
 }
-$modules = $connexion->query('SELECT id_md, nom FROM modules  ORDER BY nom')->fetchAll();
+$modules = $connexion->query('SELECT id_md, nom FROM modules WHERE md_deleted = 0 ORDER BY nom')->fetchAll();
 $section = 'profs';
 $pageTitle = 'Nouvelle inscription';
 $parentLink = true;
@@ -71,3 +76,5 @@ require __DIR__ . '/../includes/layout.php';
             <a class="button button--quiet" href="listes_des_prof.php">Annuler</a>
         </div>
     </form>
+</div>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>

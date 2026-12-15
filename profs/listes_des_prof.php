@@ -12,6 +12,18 @@ require __DIR__ . '/../connection/auth.php';
     exit;
 }
 
+$parPage = 10;
+$page = max(1, (int)($_GET['page'] ?? 1));
+$offset = ($page - 1) * $parPage;
+
+$total = (int)$connexion->query("SELECT COUNT(*) FROM profs WHERE pf_deleted = 0")->fetchColumn();
+$nbPages = max(1, (int)ceil($total / $parPage));
+
+if ($page > $nbPages) {
+    $page = $nbPages;
+    $offset = ($page - 1) * $parPage;
+}
+
 $stmt = $connexion->prepare("
  SELECT p.id_pr AS id, p.nom, p.prenom, p.email,
     GROUP_CONCAT(m.nom SEPARATOR ', ') AS module_nom
@@ -19,7 +31,11 @@ $stmt = $connexion->prepare("
     LEFT JOIN modules m ON m.id_pr = p.id_pr AND m.md_deleted = 0
     WHERE p.pf_deleted = 0
     GROUP BY p.id_pr, p.nom, p.prenom, p.email
+    ORDER BY p.nom, p.prenom
+    LIMIT :limit OFFSET :offset
 ");
+$stmt->bindValue(':limit', $parPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $profs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $section = 'profs';
@@ -50,7 +66,7 @@ require __DIR__ . '/../includes/layout.php';
         <tbody>
             <?php if (!$profs): ?>
                 <tr>
-                    <td colspan="4">Aucun professeur enregistré.</td>
+                    <td class="empty-cell" colspan="5">Aucun professeur enregistré.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($profs as $prof): ?>
@@ -75,6 +91,21 @@ require __DIR__ . '/../includes/layout.php';
                 <?php endforeach; ?>
             <?php endif; ?>
         </tbody>
+    </table>
+</div>
+<nav class="pagination">
+    <?php if ($page > 1): ?>
+        <a href="?page=<?= $page - 1 ?>">Précédent</a>
+    <?php endif; ?>
+    <?php for ($i = 1; $i <= $nbPages; $i++): ?>
+        <a href="?page=<?= $i ?>" <?= $i === $page ? 'class="active"' : '' ?>><?= $i ?></a>
+    <?php endfor; ?>
+    <?php if ($page < $nbPages): ?>
+        <a href="?page=<?= $page + 1 ?>">Suivant</a>
+    <?php endif; ?>
+</nav>
+<p><?= $total ?> <?= $total === 1 ? 'professeur enregistré' : 'professeurs enregistrés' ?></p>
+<?php require __DIR__ . '/../includes/layout_end.php'; ?>
 
 
 

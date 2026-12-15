@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($nom === '' || $prenom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $erreur = "Le nom, le prénom et un e-mail valide sont obligatoires.";
-    } elseif ($classeId !== null && $classeId < 1) {
+    } elseif ($classeId === false || ($classeId !== null && $classeId < 1)) {
         $erreur = "Classe invalide.";
     } elseif ($nouveau_mdp !== $confirmation) {
         $erreur = "Les mots de passe ne correspondent pas.";
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$classes = $connexion->query('SELECT id_cls, nom FROM classes ORDER BY nom')->fetchAll();
+$classes = $connexion->query('SELECT id_cls, nom FROM classes WHERE class_deleted = 0 ORDER BY nom')->fetchAll();
 
 $section = 'students';
 $pageTitle = 'Modifier l’étudiant';

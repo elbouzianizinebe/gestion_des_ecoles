@@ -2,26 +2,31 @@
 
 require __DIR__ . '/../connection/connexion.php';
 require __DIR__ . '/../connection/auth.php';
+$parPage = 10;
+$page = max(1, (int)($_GET['page'] ?? 1));
+$offset = ($page - 1) * $parPage;
 
 
+$total = (int)$connexion->query("SELECT COUNT(*) FROM etudiants WHERE deleted = 0")->fetchColumn();
+$nbPages = max(1, (int)ceil($total / $parPage));
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $id = filter_input(INPUT_POST, 'id_md', FILTER_VALIDATE_INT);
-    if ($id !== false && $id !== null && $id > 0) {
-        $stmt = $connexion->prepare('UPDATE modules SET md_deleted = 1 WHERE id_md = ?');
-        $stmt->execute([$id]);
-    }
-    header('Location: liste_modules.php');
-    exit;
+if ($page > $nbPages) {
+    $page = $nbPages;
+    $offset = ($page - 1) * $parPage;
 }
 
-
-$etudiants = $connexion->query(
+$stmt = $connexion->prepare(
     "SELECT e.id, e.nom, e.prenom, e.email, c.nom AS classe_nom
      FROM etudiants e
      LEFT JOIN classes c ON e.class_id = c.id_cls
-     WHERE e.deleted = 0"
-)->fetchAll();
+     WHERE e.deleted = 0
+     ORDER BY e.nom, e.prenom
+     LIMIT :limit OFFSET :offset"
+);
+$stmt->bindValue(':limit', $parPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
+$etudiants = $stmt->fetchAll();
 
 $section = 'students';
 $pageTitle = 'Étudiants';
@@ -31,6 +36,7 @@ require __DIR__ . '/../includes/layout.php';
     <div>
         <h1>Étudiants</h1>
         <p><?= count($etudiants) ?> <?= count($etudiants) === 1 ? 'étudiant inscrit' : 'étudiants inscrits' ?></p>
+       
     </div>
     <a class="button" href="formulaire.php"><span aria-hidden="true">+</span> Nouvelle inscription</a>
 </header>
@@ -71,7 +77,7 @@ require __DIR__ . '/../includes/layout.php';
                         </div>
                     </td>
                     <td class="cell-actions">
-                        <div class="table-actions"></div>
+                        <div class="table-actions">
                             <form method="post" action="Supprimer.php">
                                 <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
                                 <button class="button button--danger button--small" type="submit">Supprimer</button>
@@ -83,4 +89,18 @@ require __DIR__ . '/../includes/layout.php';
         </tbody>
     </table>
 </div>
+<nav class="pagination">
+    <?php if ($page > 1): ?>
+        <a href="?page=<?= $page - 1 ?>">Précédent</a>
+    <?php endif; ?>
+
+    <?php for ($i = 1; $i <= $nbPages; $i++): ?>
+        <a href="?page=<?= $i ?>" <?= $i === $page ? 'class="active"' : '' ?>><?= $i ?></a>
+    <?php endfor; ?>
+
+    <?php if ($page < $nbPages): ?>
+        <a href="?page=<?= $page + 1 ?>">Suivant</a>
+    <?php endif; ?>
+</nav>
+ <p><?= $total ?> <?= $total === 1 ? 'étudiant inscrit' : 'étudiants inscrits' ?></p>
 <?php require __DIR__ . '/../includes/layout_end.php'; ?>

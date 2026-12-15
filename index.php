@@ -40,7 +40,7 @@ require __DIR__ . '/includes/layout.php';
      <article class="home-card home-card--modules">
         <span class="feature-mark" aria-hidden="true"><span class="nav-icon nav-icon--modules"></span></span>
         <h2>Professeurs</h2>
-        <a class="feature-link" href="profs/listes_des_profs.php"> Liste des professeurs<span  aria-hidden="true">→</span></a>
+        <a class="feature-link" href="profs/listes_des_prof.php"> Liste des professeurs<span  aria-hidden="true">→</span></a>
         <a class="feature-link" href="profs/ajout_prof.php">ajouter un professeur<span  aria-hidden="true">→</span></a>
     </article>
 </section>

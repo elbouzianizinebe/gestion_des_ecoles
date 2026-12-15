@@ -391,3 +391,53 @@ h1 { font-size: clamp(36px, 4.5vw, 58px); }
     0 12px 0 currentColor,
     12px 12px 0 currentColor;
 }
+
+
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 20px 0;
+}
+
+.pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid #d6d3cc;
+    border-radius: 8px;
+    background: #fff;
+    color: #1f2a24;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pagination a:hover {
+    background: #f1efe9;
+    border-color: #27503f;
+    color: #27503f;
+}
+
+.pagination a.active {
+    background: #27503f;
+    border-color: #27503f;
+    color: #fff;
+    pointer-events: none;
+}
+
+@media (max-width: 480px) {
+    .pagination a {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 0.85rem;
+    }
+}

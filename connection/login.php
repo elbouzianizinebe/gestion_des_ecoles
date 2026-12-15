@@ -5,7 +5,7 @@ require __DIR__ . '/connexion.php';
 
 //if (!empty($_SESSION['id'])) {
 // $erreur = "t2eked mn les donnee";
-//header('Location: index.php');
+//header('Location: ../index.php');
 //  exit();
 //} else {
 // echo "bonjouuur";

@@ -4,10 +4,15 @@ require __DIR__ . '/../connection/auth.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    $action = $_POST['action'] ?? '';
     if ($id > 0) {
-        $stmt = $connexion->prepare('
-  UPDATE etudiants SET deleted = 0 WHERE id = ?');
-        $stmt->execute([$id]);
+        if ($action === 'supprimer') {
+            $stmt = $connexion->prepare('DELETE FROM etudiants WHERE id = ? AND deleted = 1');
+            $stmt->execute([$id]);
+        } else {
+            $stmt = $connexion->prepare('UPDATE etudiants SET deleted = 0 WHERE id = ?');
+            $stmt->execute([$id]);
+        }
     }
     header('Location: corbeille.php');
     exit;
@@ -61,10 +66,13 @@ require __DIR__ . '/../includes/layout.php';
                         <?php endif; ?>
                     </td>
                     <td class="cell-actions">
-                        <form method="post" action="corbeille.php">
-                            <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
-                            <button class="button button--quiet button--small" type="submit">Restaurer</button>
-                        </form>
+                        <div class="table-actions">
+                            <form method="post" action="corbeille.php" class="table-actions">
+                                <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
+                                <button class="button button--quiet button--small" type="submit" name="action" value="restaurer">Restaurer</button>
+                                <button class="button button--danger button--small" type="submit" name="action" value="supprimer">Supprimer</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>

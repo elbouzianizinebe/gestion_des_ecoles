@@ -9,6 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'supprimer') {
             $stmt = $connexion->prepare('DELETE FROM etudiants WHERE id = ? AND deleted = 1');
             $stmt->execute([$id]);
+            $_SESSION['flash'] = "Étudiant supprimé définitivement.";
         } else {
             $stmt = $connexion->prepare('UPDATE etudiants SET deleted = 0 WHERE id = ?');
             $stmt->execute([$id]);
@@ -17,6 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Location: corbeille.php');
     exit;
 }
+
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
 
 $etudiants = $connexion->query(
     'SELECT e.id, e.nom, e.prenom, e.email, c.nom AS classe_nom
@@ -36,6 +40,10 @@ require __DIR__ . '/../includes/layout.php';
     </div>
     <a class="button button--quiet" href="listes_des_etudiants.php">Liste des étudiants</a>
 </header>
+
+<?php if ($flash !== ''): ?>
+    <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>
+<?php endif; ?>
 
 <div class="panel table-panel">
     <table class="data-table" aria-label="Étudiants dans la corbeille">
@@ -70,7 +78,7 @@ require __DIR__ . '/../includes/layout.php';
                             <form method="post" action="corbeille.php" class="table-actions">
                                 <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
                                 <button class="button button--quiet button--small" type="submit" name="action" value="restaurer">Restaurer</button>
-                                <button class="button button--danger button--small" type="submit" name="action" value="supprimer">Supprimer</button>
+                                <a class="button button--danger button--small" href="confirmer_suppression.php?id=<?= (int)$etudiant['id'] ?>&corbeille=1">Supprimer</a>
                             </form>
                         </div>
                     </td>

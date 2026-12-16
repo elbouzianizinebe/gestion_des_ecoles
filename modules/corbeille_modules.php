@@ -9,6 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'supprimer') {
             $stmt = $connexion->prepare('DELETE FROM modules WHERE id_md = ? AND md_deleted = 1');
             $stmt->execute([$id]);
+            $_SESSION['flash'] = "Module supprimé définitivement.";
         } else {
             $stmt = $connexion->prepare('UPDATE modules SET md_deleted = 0 WHERE id_md = ?');
             $stmt->execute([$id]);
@@ -17,6 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Location: corbeille_modules.php');
     exit;
 }
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
 
 $stmt =$connexion->prepare('SELECT * FROM modules WHERE md_deleted = 1');
 $stmt->execute();
@@ -36,6 +39,9 @@ require __DIR__ . '/../includes/layout.php';
     <a class="button button--quiet" href="liste_modules.php">Liste des modules</a>
 </header>
 <h1>Corbeille des modules</h1>
+<?php if ($flash !== ''): ?>
+    <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>
+<?php endif; ?>
 <div class="panel table-panel">
     <table class="data-table">
         <thead>
@@ -53,7 +59,7 @@ require __DIR__ . '/../includes/layout.php';
                             <form method="post" class="table-actions">
                                 <input type="hidden" name="id" value="<?= (int)$module['id_md'] ?>">
                                 <button class="button button--quiet button--small" type="submit" name="action" value="restaurer">Restaurer</button>
-                                <button class="button button--danger button--small" type="submit" name="action" value="supprimer">Supprimer</button>
+                                <a class="button button--danger button--small" href="confirmer_suppression.php?id=<?= (int)$module['id_md'] ?>&corbeille=1">Supprimer</a>
                             </form>
                         </div>
                     </td>

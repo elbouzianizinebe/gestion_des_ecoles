@@ -1,12 +1,15 @@
 <?php
 require __DIR__ . '/../connection/connexion.php';
 require __DIR__ . '/../connection/auth.php';
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
 
  if($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'id_pr', FILTER_VALIDATE_INT);
     if ($id !== false && $id !== null && $id > 0) {
         $stmt = $connexion->prepare('UPDATE profs SET pf_deleted = 1 WHERE id_pr = ?');
         $stmt->execute([$id]);
+        $_SESSION['flash'] = "Professeur supprimé avec succès.";
     }
     header('Location: listes_des_prof.php');
     exit;
@@ -52,6 +55,9 @@ require __DIR__ . '/../includes/layout.php';
     <a class="button" href="ajout_prof.php"><span aria-hidden="true">+</span> Nouveau professeur</a>
     <a class="button" href="corbeille_prof.php"><span aria-hidden="true">🗑️</span>Corbeille</a>
 </header>
+<?php if ($flash !== ''): ?>
+    <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>
+<?php endif; ?>
 <div class="panel table-panel">
     <table class="data-table" aria-label="Professeurs">
         <thead>
@@ -81,10 +87,7 @@ require __DIR__ . '/../includes/layout.php';
                             </td>
                  <td class="cell-actions">
                             <div class="table-actions">
-                                <form method="post" action="listes_des_prof.php">
-                                    <input type="hidden" name="id_pr" value="<?= (int)$prof['id'] ?>">
-                                    <button class="button button--danger button--small" type="submit">Supprimer</button>
-                                </form>
+                                <a class="button button--danger button--small" href="confirmer_suppression.php?id=<?= (int)$prof['id'] ?>">Supprimer</a>
                             </div>
                         </td>
                     </tr>

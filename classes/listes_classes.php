@@ -1,6 +1,8 @@
 <?php
 require __DIR__ . '/../connection/connexion.php';
 require_once __DIR__ . '/../connection/auth.php';
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
 $parPage = 10;
 $page = max(1, (int)($_GET['page'] ?? 1));
 $offset = ($page - 1) * $parPage;
@@ -30,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($id > 0) {
         $stmt = $connexion->prepare('UPDATE classes SET class_deleted = 1 WHERE id_cls = ?');
         $stmt->execute([$id]);
+        $_SESSION['flash'] = "Classe supprimée avec succès.";
     }
     header('Location: listes_classes.php');
     exit;
@@ -49,6 +52,10 @@ require __DIR__ . '/../includes/layout.php';
     <a class="button" href="classes.php"><span aria-hidden="true">+</span> Ajouter une classe</a>
     <a class="button" href="corbeille_classes.php"><span aria-hidden="true">🗑️</span> Corbeille</a>
 </header>
+
+<?php if ($flash !== ''): ?>
+    <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>
+<?php endif; ?>
 
 <div class="panel table-panel">
     <table class="data-table" aria-label="Classes">
@@ -79,10 +86,7 @@ require __DIR__ . '/../includes/layout.php';
                     </td>
                        <td class="cell-actions">
                         <div class="table-actions">
-                           <form method="post" action="listes_classes.php">
-                                <input type="hidden" name="id_cls" value="<?= (int)$classe['id_cls'] ?>">
-                                <button class="button button--danger button--small" type="submit">Supprimer</button>
-                            </form>
+                            <a class="button button--danger button--small" href="confirmer_suppression.php?id=<?= (int)$classe['id_cls'] ?>">Supprimer</a>
                         </div>
                     </td>
                 </tr>

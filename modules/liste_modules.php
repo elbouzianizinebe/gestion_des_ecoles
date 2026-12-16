@@ -1,12 +1,15 @@
 <?php
 require __DIR__ . '/../connection/connexion.php';
 require __DIR__ . '/../connection/auth.php';
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'id_md', FILTER_VALIDATE_INT);
     if ($id !== false && $id !== null && $id > 0) {
         $stmt = $connexion->prepare('UPDATE modules SET md_deleted = 1 WHERE id_md = ?');
         $stmt->execute([$id]);
+        $_SESSION['flash'] = "Module supprimé avec succès.";
     }
     header('Location: liste_modules.php');
     exit;
@@ -53,6 +56,9 @@ require __DIR__ . '/../includes/layout.php';
     <a class="button" href="creer_modules.php"><span aria-hidden="true">+</span> Ajouter un module</a>
     <a class="button" href="corbeille_modules.php"><span aria-hidden="true">🗑️</span> Corbeille</a>
 </header>
+<?php if ($flash !== ''): ?>
+    <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>
+<?php endif; ?>
 <div class="panel table-panel">
     <table class="data-table" aria-label="Modules">
         <thead>
@@ -83,10 +89,7 @@ require __DIR__ . '/../includes/layout.php';
                         </td>
                         <td class="cell-actions">
                             <div class="table-actions">
-                                <form method="post" action="liste_modules.php">
-                                    <input type="hidden" name="id_md" value="<?= (int)$module['id_md'] ?>">
-                                    <button class="button button--danger button--small" type="submit">Supprimer</button>
-                                </form>
+                                <a class="button button--danger button--small" href="confirmer_suppression.php?id=<?= (int)$module['id_md'] ?>">Supprimer</a>
                             </div>
                         </td>
                     </tr>

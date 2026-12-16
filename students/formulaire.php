@@ -30,6 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
                 "INSERT INTO etudiants (nom, prenom, email, mot_de_passe, class_id) VALUES (?, ?, ?, ?, ?)"
             );
             $stmt->execute([$nom, $prenom, $email, $hash, $classeId]);
+            $_SESSION['flash'] = "Étudiant ajouté avec succès.";
             header('Location: listes_des_etudiants.php');
             exit;
 

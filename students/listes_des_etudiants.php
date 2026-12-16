@@ -2,6 +2,8 @@
 
 require __DIR__ . '/../connection/connexion.php';
 require __DIR__ . '/../connection/auth.php';
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
 $parPage = 10;
 $page = max(1, (int)($_GET['page'] ?? 1));
 $offset = ($page - 1) * $parPage;
@@ -41,6 +43,10 @@ require __DIR__ . '/../includes/layout.php';
     <a class="button" href="formulaire.php"><span aria-hidden="true">+</span> Nouvelle inscription</a>
 </header>
 
+<?php if ($flash !== ''): ?>
+    <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>
+<?php endif; ?>
+
 <div class="panel table-panel">
     <table class="data-table" aria-label="Étudiants">
         <thead>
@@ -78,10 +84,7 @@ require __DIR__ . '/../includes/layout.php';
                     </td>
                     <td class="cell-actions">
                         <div class="table-actions">
-                            <form method="post" action="Supprimer.php">
-                                <input type="hidden" name="id" value="<?= (int)$etudiant['id'] ?>">
-                                <button class="button button--danger button--small" type="submit">Supprimer</button>
-                            </form>
+                            <a class="button button--danger button--small" href="confirmer_suppression.php?id=<?= (int)$etudiant['id'] ?>">Supprimer</a>
                         </div>
                     </td>
                 </tr>

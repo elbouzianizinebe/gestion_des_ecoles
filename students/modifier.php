@@ -50,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'UPDATE etudiants SET nom = ?, prenom = ?, email = ?, mot_de_passe = ?, class_id = ? WHERE id = ? AND deleted = 0'
             );
             $stmt->execute([$nom, $prenom, $email, $password, $classeId, $id]);
+            $_SESSION['flash'] = "Étudiant modifié avec succès.";
             header('Location: listes_des_etudiants.php');
             exit;
         } catch (PDOException $e) {

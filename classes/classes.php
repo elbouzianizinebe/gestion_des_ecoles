@@ -1,27 +1,35 @@
-<?php    
+<?php
 require __DIR__ . '/../connection/connexion.php';
 require_once __DIR__ . '/../connection/auth.php';
 $erreur = '';
-$message = '';
-$prof_id = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nom = trim($_POST['nom'] ?? '');
     $id_md = filter_input(INPUT_POST, 'id_md', FILTER_VALIDATE_INT);
-    $id_cls = filter_input(INPUT_POST, 'id_cls', FILTER_VALIDATE_INT);
 
-    $stmt = $connexion->prepare('SELECT * FROM classes WHERE id_cls = ?');
-    $stmt ->execute([$id_cls]);
-    $classes = $stmt ->fetchAll(PDO::FETCH_ASSOC);
     if ($nom === '') {
         $erreur = "Le nom de la classe est obligatoire.";
     } else {
         try {
-            $stmt = $connexion->prepare("INSERT  INTO classes (nom, id_md, prof_id) VALUES (?,?, ?)");
-            $stmt->execute([$nom, $id_md, $prof_id]);
-            $message = "Classe ajoutée.";
+            $connexion->beginTransaction();
+            $stmt = $connexion->prepare("INSERT INTO classes (nom) VALUES (?)");
+            $stmt->execute([$nom]);
+            $newClassId = (int)$connexion->lastInsertId();
+
+            if ($id_md && $id_md > 0) {
+                $stmt = $connexion->prepare("UPDATE modules SET id_cls = ? WHERE id_md = ? AND md_deleted = 0");
+                $stmt->execute([$newClassId, $id_md]);
+            }
+
+            $connexion->commit();
+            $_SESSION['flash'] = "Classe ajoutée avec succès.";
+            header('Location: listes_classes.php');
+            exit;
         } catch (PDOException $e) {
-            $erreur = $e->errorInfo[1] === 1062 ? "Cette classe existe déjà." : "Impossible d'ajouter la classe.";
+            if ($connexion->inTransaction()) {
+                $connexion->rollBack();
+            }
+            $erreur = ($e->errorInfo[1] ?? 0) === 1062 ? "Cette classe existe déjà." : "Impossible d'ajouter la classe.";
         }
     }
 }
@@ -34,16 +42,9 @@ $parentLink = true;
 require __DIR__ . '/../includes/layout.php';
 ?>
 <header class="page-header"><h1>Ajouter une classe</h1></header>
-<?php
-echo '<pre>';
-print_r($prof_id);
-echo '</pre>';?>
 <div class="panel form-panel form-panel--short">
     <?php if ($erreur): ?>
         <p class="notice notice--error" role="alert"><?= htmlspecialchars($erreur) ?></p>
-    <?php endif; ?>
-    <?php if ($message): ?>
-        <p class="notice notice--success" role="status"><?= htmlspecialchars($message) ?></p>
     <?php endif; ?>
     <form method="post">
         <div class="field">

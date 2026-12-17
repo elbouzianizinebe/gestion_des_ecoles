@@ -4,7 +4,7 @@ $navigation = [
     'home' => ['Accueil', 'index.php'],
     'students' => ['Étudiants', 'students/listes_des_etudiants.php'],
     'classes' => ['Classes', 'classes/listes_classes.php'],
-    'profs' => ['profs', 'profs/listes_des_prof.php'],
+    'profs' => ['Professeurs', 'profs/listes_des_prof.php'],
     'modules' => ['Modules', 'modules/liste_modules.php'],
     'trash' => ['Corbeille', 'students/corbeille.php'],
     
@@ -33,7 +33,7 @@ $navigation = [
         <nav class="primary-nav" aria-label="Navigation principale">
             <?php foreach ($navigation as $key => [$label, $path]): ?>
                 <a href="<?= $appPath . $path ?>" <?= $section === $key ? 'aria-current="true"' : '' ?>>
-                    <span class="nav-icon nav-icon--<?= $key === 'trash_classes' ? 'trash' : $key ?>" aria-hidden="true"></span>
+                    <span class="nav-icon nav-icon--<?= $key ?>" aria-hidden="true"></span>
                     <?= $label ?>
                 </a>
             <?php endforeach; ?>

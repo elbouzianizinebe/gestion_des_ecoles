@@ -23,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $connexion->prepare('UPDATE classes SET nom = ? WHERE id_cls = ?');
             $stmt->execute([$nom, $id]);
+            $_SESSION['flash'] = "Classe modifiée avec succès.";
             header('Location: listes_classes.php');
             exit;
         } catch (PDOException $e) {

@@ -239,6 +239,47 @@ h1 { font-size: clamp(36px, 4.5vw, 58px); }
 .feature-link:last-child { padding-bottom: 0; }
 
 .table-panel { overflow: hidden; }
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+}
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+.filter-field--select { flex: 0 1 220px; }
+.filter-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+}
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    min-height: 40px;
+    padding: 7px 12px;
+    border: 1px solid #cdd2c7;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 14px;
+}
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.filter-actions .button { min-height: 40px; }
+@media (max-width: 600px) {
+    .filter-field, .filter-field--select { flex: 1 1 100%; }
+}
 .data-table { width: 100%; border-spacing: 0; text-align: left; }
 .data-table th, .data-table td { padding: 12px clamp(10px, 1.55vw, 23px); }
 .data-table th { border-bottom: 1px solid var(--line); background: #eeefe7; color: #485449; font-size: 12px; font-weight: 700; }
@@ -440,4 +481,137 @@ h1 { font-size: clamp(36px, 4.5vw, 58px); }
         padding: 0 10px;
         font-size: 0.85rem;
     }
+}
+
+.toast-container {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 380px;
+    width: calc(100vw - 32px);
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px 15px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--green);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 28px rgba(28, 48, 39, 0.14);
+    overflow: hidden;
+    animation: toast-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.is-leaving {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+}
+
+.toast--success { border-left-color: var(--green); }
+.toast--error { border-left-color: var(--danger); }
+.toast--warning { border-left-color: #906523; }
+.toast--info { border-left-color: #2c5b7c; }
+
+.toast__icon {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 1px;
+}
+
+.toast--success .toast__icon { background: var(--sage); color: var(--green); }
+.toast--error .toast__icon { background: #faede8; color: var(--danger); }
+.toast--warning .toast__icon { background: #f8efd9; color: #906523; }
+.toast--info .toast__icon { background: #e8f0f6; color: #2c5b7c; }
+
+.toast__message {
+    flex: 1 1 auto;
+    font-size: 14px;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.toast__close {
+    flex: 0 0 auto;
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    padding: 0 4px;
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+}
+
+.toast__close:hover {
+    color: var(--ink);
+    background: var(--canvas);
+}
+
+.toast__progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    transform-origin: left;
+    animation: toast-progress linear forwards;
+}
+
+.toast--success .toast__progress { background: var(--green); }
+.toast--error .toast__progress { background: var(--danger); }
+.toast--warning .toast__progress { background: #906523; }
+.toast--info .toast__progress { background: #2c5b7c; }
+
+.toast:hover .toast__progress {
+    animation-play-state: paused;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes toast-progress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+@media (max-width: 600px) {
+    .toast-container {
+        right: 16px;
+        left: 16px;
+        bottom: 16px;
+        width: auto;
+        max-width: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; transition: none; }
+    .toast__progress { animation: none; display: none; }
 }

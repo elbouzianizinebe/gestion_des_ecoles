@@ -1,12 +1,7 @@
-<?PHP 
+<?php
 require __DIR__ . '/connection/connexion.php';
 $loginPath = 'connection/login.php';
 require __DIR__ . '/connection/auth.php';
-// session_start();
-if (empty($_SESSION['id'])) {
-   header('Location: ' . $loginPath);
-   exit;
-}
 
 $appPath = '';
 $section = 'home';

@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $connexion->prepare('UPDATE etudiants SET deleted = 0 WHERE id = ?');
             $stmt->execute([$id]);
+            $_SESSION['flash'] = "Étudiant restauré avec succès.";
         }
     }
     header('Location: corbeille.php');

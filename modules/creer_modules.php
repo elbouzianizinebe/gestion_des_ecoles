@@ -20,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $connexion->prepare("INSERT INTO modules (nom, id_cls, id_pr) VALUES (?, ?, ?)");
               $stmt->execute([$nom, $id_cls, $id_pr]);
+            $_SESSION['flash'] = "Module ajouté avec succès.";
             header('Location: liste_modules.php');
             exit;
 

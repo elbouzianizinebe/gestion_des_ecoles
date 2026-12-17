@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $connexion->prepare('UPDATE modules SET nom = ?, id_cls = ?, id_pr = ? WHERE id_md = ?');
             $stmt->execute([$nom, $id_cls, $id_pr, $id_md]);
+            $_SESSION['flash'] = "Module modifié avec succès.";
             header('Location: liste_modules.php');
             exit;
         } catch (PDOException $e) {

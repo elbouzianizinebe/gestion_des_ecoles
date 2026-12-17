@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $connexion->prepare('UPDATE profs SET pf_deleted = 0 WHERE id_pr = ?');
             $stmt->execute([$id]);
+            $_SESSION['flash'] = "Professeur restauré avec succès.";
         }
     }
     header('Location: corbeille_prof.php');

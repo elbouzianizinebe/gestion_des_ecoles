@@ -41,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([$id_pr, $module_id]);
             }
             $connexion->commit();
+            $_SESSION['flash'] = "Professeur modifié avec succès.";
             header('Location: listes_des_prof.php');
             exit;
         } catch (PDOException $e) {

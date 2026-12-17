@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $connexion->prepare('UPDATE classes SET class_deleted = 0 WHERE id_cls = ?');
             $stmt->execute([$id]);
+            $_SESSION['flash'] = "Classe restaurée avec succès.";
         }
     }
     header('Location: corbeille_classes.php');
@@ -45,7 +46,7 @@ require __DIR__ . '/../includes/layout.php';
 <?php if ($flash !== ''): ?>
     <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>
 <?php endif; ?>
-
+<button type="recherch"
 <div class="panel table-panel">
     <table class="data-table">
         <thead>

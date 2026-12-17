@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
             $stmt = $connexion->prepare("UPDATE modules SET id_pr = ? WHERE id_md = ?");
             $stmt->execute([$prof_id, $module_id]);
             $connexion->commit();
-            $message = "Professeur ajouté.";
+            $_SESSION['flash'] = "Professeur ajouté avec succès.";
             header('Location: listes_des_prof.php');
             exit;
         } catch (PDOException $e) {

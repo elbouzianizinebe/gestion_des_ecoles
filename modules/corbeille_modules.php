@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $connexion->prepare('UPDATE modules SET md_deleted = 0 WHERE id_md = ?');
             $stmt->execute([$id]);
+            $_SESSION['flash'] = "Module restauré avec succès.";
         }
     }
     header('Location: corbeille_modules.php');

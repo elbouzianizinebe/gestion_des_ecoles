@@ -95,7 +95,7 @@ require __DIR__ . '/../includes/layout.php';
         <p><?= count($profs) ?> <?= count($profs) === 1 ? 'professeur enregistré' : 'professeurs enregistrés' ?></p>
     </div>
     <a class="button" href="ajout_prof.php"><span aria-hidden="true">+</span> Nouveau professeur</a>
-    <a class="button" href="corbeille_prof.php"><span aria-hidden="true">🗑️</span>Corbeille</a>
+    <a class="button button--quiet" href="../corbeille.php?type=prof">Corbeille</a>
 </header>
 <?php if ($flash !== ''): ?>
     <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>

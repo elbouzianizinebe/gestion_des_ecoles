@@ -87,7 +87,7 @@ require __DIR__ . '/../includes/layout.php';
         <p><?= count($classes) ?> <?= count($classes) === 1 ? 'classe' : 'classes' ?></p>
     </div>
     <a class="button" href="classes.php"><span aria-hidden="true">+</span> Ajouter une classe</a>
-    <a class="button" href="corbeille_classes.php"><span aria-hidden="true">🗑️</span> Corbeille</a>
+    <a class="button button--quiet" href="../corbeille.php?type=classe">Corbeille</a>
 </header>
 
 <?php if ($flash !== ''): ?>

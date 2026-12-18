@@ -107,7 +107,7 @@ require __DIR__ . '/../includes/layout.php';
         <p><?= count($modules) ?> <?= count($modules) === 1 ? 'module' : 'modules' ?></p>
     </div>
     <a class="button" href="creer_modules.php"><span aria-hidden="true">+</span> Ajouter un module</a>
-    <a class="button" href="corbeille_modules.php"><span aria-hidden="true">🗑️</span> Corbeille</a>
+    <a class="button button--quiet" href="../corbeille.php?type=module">Corbeille</a>
 </header>
 <?php if ($flash !== ''): ?>
     <p class="notice notice--success" role="status"><?= htmlspecialchars($flash) ?></p>

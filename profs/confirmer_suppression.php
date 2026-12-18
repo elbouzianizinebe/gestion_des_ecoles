@@ -3,7 +3,7 @@ require __DIR__ . '/../connection/connexion.php';
 require __DIR__ . '/../connection/auth.php';
 
 $corbeille = isset($_GET['corbeille']);
-$retour = $corbeille ? 'corbeille_prof.php' : 'listes_des_prof.php';
+$retour = $corbeille ? '../corbeille.php?type=prof' : 'listes_des_prof.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id || $id < 1) {

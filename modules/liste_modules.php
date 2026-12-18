@@ -7,7 +7,10 @@ unset($_SESSION['flash']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'id_md', FILTER_VALIDATE_INT);
     if ($id !== false && $id !== null && $id > 0) {
-        $stmt = $connexion->prepare('UPDATE modules SET md_deleted = 1 WHERE id_md = ?');
+        try {
+            $connexion->exec("ALTER TABLE modules ADD COLUMN deleted_at DATETIME NULL DEFAULT NULL");
+        } catch (PDOException $e) {}
+        $stmt = $connexion->prepare('UPDATE modules SET md_deleted = 1, deleted_at = NOW() WHERE id_md = ?');
         $stmt->execute([$id]);
         $_SESSION['flash'] = "Module supprimé avec succès.";
     }

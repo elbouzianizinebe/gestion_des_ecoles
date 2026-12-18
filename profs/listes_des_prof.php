@@ -7,7 +7,10 @@ unset($_SESSION['flash']);
  if($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'id_pr', FILTER_VALIDATE_INT);
     if ($id !== false && $id !== null && $id > 0) {
-        $stmt = $connexion->prepare('UPDATE profs SET pf_deleted = 1 WHERE id_pr = ?');
+        try {
+            $connexion->exec("ALTER TABLE profs ADD COLUMN deleted_at DATETIME NULL DEFAULT NULL");
+        } catch (PDOException $e) {}
+        $stmt = $connexion->prepare('UPDATE profs SET pf_deleted = 1, deleted_at = NOW() WHERE id_pr = ?');
         $stmt->execute([$id]);
         $_SESSION['flash'] = "Professeur supprimé avec succès.";
     }
@@ -123,13 +126,14 @@ require __DIR__ . '/../includes/layout.php';
 </form>
 
 <div class="panel table-panel">
-    <table class="data-table" aria-label="Professeurs">
+    <table class="data-table" aria-label="Professeurs" >
         <thead>
             <tr>
                 <th scope="col">Professeur</th>
                 <th scope="col">Adresse e-mail</th>
                 <th scope="col">module</th>
-                <th scope="col" colspan="2">Actions</th>
+                <th scope="col" >Action</th>
+                <th scope="col">Action</th>
             </tr>
         </thead>
         <tbody>

@@ -1,19 +1,16 @@
 <?php 
 require __DIR__ . '/../connection/connexion.php';
 require __DIR__ . '/../connection/auth.php';
-$erreur='';
-$message='';
+$erreur = '';
 $nom = trim($_POST['nom'] ?? '');
 $prenom = trim($_POST['prenom'] ?? '');
 $email = trim($_POST['email'] ?? '');
-$module_id = trim($_POST['module_id'] ?? '');
-if ($_SERVER['REQUEST_METHOD'] === 'POST'){
-     
-    if ($nom === '' || $prenom === '' || $email === '' || $module_id === '') {
+$module_id = ($_POST['module_id'] ?? '') === '' ? null : filter_input(INPUT_POST, 'module_id', FILTER_VALIDATE_INT);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($nom === '' || $prenom === '' || $email === '' || !$module_id || $module_id < 1) {
         $erreur = "Tous les champs sont obligatoires.";
-    }
-    elseif (!filter_var($email , FILTER_VALIDATE_EMAIL)){
-        $erreur = "email invalide.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $erreur = "Adresse e-mail invalide.";
     } else {
         try {
             $connexion->beginTransaction();
@@ -64,7 +61,7 @@ require __DIR__ . '/../includes/layout.php';
     <select id="module_id" name="module_id" required>
         <option value="">Aucun</option>
         <?php foreach ($modules as $module): ?>
-            <option value="<?= htmlspecialchars($module['id_md']) ?>" <?= (string)$module['id_md'] === $module_id ? 'selected' : '' ?>>
+            <option value="<?= (int)$module['id_md'] ?>" <?= (int)$module['id_md'] === (int)$module_id ? 'selected' : '' ?>>
                 <?= htmlspecialchars($module['nom']) ?>
             </option>
         <?php endforeach; ?>

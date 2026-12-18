@@ -6,7 +6,7 @@ $navigation = [
     'classes' => ['Classes', 'classes/listes_classes.php'],
     'profs' => ['Professeurs', 'profs/listes_des_prof.php'],
     'modules' => ['Modules', 'modules/liste_modules.php'],
-    'trash' => ['Corbeille', 'students/corbeille.php'],
+    'trash' => ['Corbeille', 'corbeille.php'],
     
  
 
@@ -38,7 +38,7 @@ $navigation = [
                 </a>
             <?php endforeach; ?>
         </nav>
-        <a class="sign-out" href="<?= $appPath ?>connection/logout.php">
+        <a class="sign-out" href="<?= $appPath ?>connection/logout.php" onclick="return confirm('Voulez-vous vraiment vous déconnecter ?');">
             <span>Déconnexion</span><span aria-hidden="true">↗</span>
         </a>
     </aside>

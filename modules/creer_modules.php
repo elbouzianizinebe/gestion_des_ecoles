@@ -3,20 +3,20 @@ require __DIR__ . '/../connection/connexion.php';
 require_once __DIR__ . '/../connection/auth.php';
 
 $erreur = '';
-$id_md = $nom = $email = '';
+$nom = '';
+$id_cls = null;
+$id_pr = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $id_md = filter_input(INPUT_POST, 'id_md',FILTER_VALIDATE_INT );
+    $nom = trim($_POST['nom'] ?? '');
+    $id_cls = ($_POST['id_cls'] ?? '') !== '' ? filter_input(INPUT_POST, 'id_cls', FILTER_VALIDATE_INT) : null;
+    $id_pr  = ($_POST['id_pr']  ?? '') !== '' ? filter_input(INPUT_POST, 'id_pr',  FILTER_VALIDATE_INT) : null;
 
-    $nom = trim($_POST['nom'] ??'');
-     $id_cls = ($_POST['id_cls'] ?? '') !== '' ? filter_var($_POST['id_cls'], FILTER_VALIDATE_INT) : null;
-    $id_pr  = ($_POST['id_pr']  ?? '') !== '' ? filter_var($_POST['id_pr'],  FILTER_VALIDATE_INT) : null;
-
-  
-    if ($nom == '' || $id_pr == ''){
-    $erreur = "Toutes les champs sont obligatoires.";
-    }
-    else{
+    if ($nom === '' || !$id_pr || $id_pr < 1) {
+        $erreur = "Tous les champs sont obligatoires.";
+    } elseif ($id_cls === false || ($id_cls !== null && $id_cls < 1)) {
+        $erreur = "Classe invalide.";
+    } else {
         try {
             $stmt = $connexion->prepare("INSERT INTO modules (nom, id_cls, id_pr) VALUES (?, ?, ?)");
               $stmt->execute([$nom, $id_cls, $id_pr]);

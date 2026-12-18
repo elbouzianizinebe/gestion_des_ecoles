@@ -3,9 +3,14 @@ require __DIR__ . '/../connection/connexion.php';
 require_once __DIR__ . '/../connection/auth.php';
 $erreur = '';
 
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nom = trim($_POST['nom'] ?? '');
-    $id_md = filter_input(INPUT_POST, 'id_md', FILTER_VALIDATE_INT);
+$ids_md = $_POST['id_md'] ?? [];
+$ids_md = array_values(array_unique(array_filter(
+    array_map('intval', (array)$ids_md),
+    fn($id) => $id > 0
+)));
 
     if ($nom === '') {
         $erreur = "Le nom de la classe est obligatoire.";
@@ -15,11 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $connexion->prepare("INSERT INTO classes (nom) VALUES (?)");
             $stmt->execute([$nom]);
             $newClassId = (int)$connexion->lastInsertId();
-
-            if ($id_md && $id_md > 0) {
-                $stmt = $connexion->prepare("UPDATE modules SET id_cls = ? WHERE id_md = ? AND md_deleted = 0");
-                $stmt->execute([$newClassId, $id_md]);
-            }
+            if (!empty($ids_md)) {
+    $placeholders = implode(',', array_fill(0, count($ids_md), '?'));
+    $stmt = $connexion->prepare(
+        "UPDATE modules SET id_cls = ? WHERE id_md IN ($placeholders) AND md_deleted = 0"
+    );
+    $stmt->execute(array_merge([$newClassId], $ids_md));
+}
 
             $connexion->commit();
             $_SESSION['flash'] = "Classe ajoutée avec succès.";
@@ -53,7 +60,7 @@ require __DIR__ . '/../includes/layout.php';
         </div><br>
         <div class="field">
             <label for="id_md">modules</label>
-            <select id="id_md" name="id_md">
+            <select id="id_md" name="id_md[]" multiple size="6">
                 <option value="">Aucun module</option>
                 <?php foreach ($modules as $module): ?>
                     <option value="<?= (int)$module['id_md'] ?>">
@@ -61,6 +68,7 @@ require __DIR__ . '/../includes/layout.php';
                     </option>
                 <?php endforeach; ?>
             </select>
+            <small>Ctrl (Cmd) + clic pour choisir plus d'un.</small>
         </div>
         
         <div class="form-actions">

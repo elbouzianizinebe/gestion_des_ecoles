@@ -64,7 +64,10 @@ $pageUrl = static function (int $p) use ($queryBase): string {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'id_cls', FILTER_VALIDATE_INT);
     if ($id > 0) {
-        $stmt = $connexion->prepare('UPDATE classes SET class_deleted = 1 WHERE id_cls = ?');
+        try {
+            $connexion->exec("ALTER TABLE classes ADD COLUMN deleted_at DATETIME NULL DEFAULT NULL");
+        } catch (PDOException $e) {}
+        $stmt = $connexion->prepare('UPDATE classes SET class_deleted = 1, deleted_at = NOW() WHERE id_cls = ?');
         $stmt->execute([$id]);
         $_SESSION['flash'] = "Classe supprimée avec succès.";
     }
@@ -118,7 +121,9 @@ require __DIR__ . '/../includes/layout.php';
             <tr>
                 <th scope="col">Classe</th>
                 <th scope="col">Étudiants</th>
-                <th scope="col" colspan="2">Actions</th>
+                <th scope="col" >Actions</th>
+                <th scope="col">Action</th>
+               
             </tr>
         </thead>
         <tbody>
@@ -135,6 +140,8 @@ require __DIR__ . '/../includes/layout.php';
                     <td class="cell-actions">
                         <div class="table-actions">
                            <a class="button button--quiet button--small" href="profil_classe.php?id=<?= (int)$classe['id_cls'] ?>">Profil</a>
+                        </div>
+                        <div class="table-actions">
                            <a class="button button--quiet button--small" href="modifier_classes.php?id=<?= (int)$classe['id_cls'] ?>">Modifier</a>
                         </div>
                     </td>

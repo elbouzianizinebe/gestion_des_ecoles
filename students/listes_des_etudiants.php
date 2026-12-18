@@ -83,6 +83,7 @@ require __DIR__ . '/../includes/layout.php';
        
     </div>
     <a class="button" href="formulaire.php"><span aria-hidden="true">+</span> Nouvelle inscription</a>
+    <a class="button" href="corbeille.php"><snap aria-hidden="true">🗑️</snap>Corbeille</a>
 </header>
 
 <?php if ($flash !== ''): ?>
